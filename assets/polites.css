@@ -1,0 +1,19 @@
+::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: #080C14; }
+    ::-webkit-scrollbar-thumb { background: #1F2E4D; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #334B7A; }
+    .card-glass {
+      background: rgba(19, 29, 49, 0.9);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .tab-btn {
+      border-bottom: 2px solid transparent;
+      transition: all 0.2s ease;
+    }
+    .tab-btn.active {
+      border-bottom: 2px solid #D4AF37 !important;
+      color: #F3F4F6 !important;
+      font-weight: 700 !important;
+      background: rgba(212, 175, 55, 0.12) !important;
+    }

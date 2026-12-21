@@ -1,0 +1,213 @@
+{
+  "schema_versao": 1,
+  "exemplo": true,
+  "aviso": "Carteira 100% fictícia de demonstração. Nenhum valor, posição ou instituição real.",
+  "atualizado_em": "2026-01-15",
+  "moeda": "BRL",
+  "caixa_disponivel": 10000.0,
+  "posicoes": [
+    {
+      "ticker": "TESOURO-SELIC-EX",
+      "nome": "Tesouro Selic (exemplo)",
+      "quantidade": 1,
+      "preco_medio": null,
+      "valor_atual": 30000.0,
+      "classe": "renda_fixa",
+      "corretora": "Conta de exemplo",
+      "titular": "exemplo",
+      "categoria_polites": "disp_poup_di",
+      "observacao": "Posição fictícia.",
+      "fora_do_computo_gerenciavel": false
+    },
+    {
+      "ticker": "FUNDO-RF-EX",
+      "nome": "Fundo RF Pós-fixado (exemplo)",
+      "quantidade": 1,
+      "preco_medio": null,
+      "valor_atual": 50000.0,
+      "classe": "renda_fixa",
+      "corretora": "Conta de exemplo",
+      "titular": "exemplo",
+      "categoria_polites": "fundos_rf",
+      "observacao": "Posição fictícia.",
+      "fora_do_computo_gerenciavel": false
+    },
+    {
+      "ticker": "ETF-GLOBAL-EX",
+      "nome": "ETF Global (exemplo)",
+      "quantidade": 1,
+      "preco_medio": null,
+      "valor_atual": 30000.0,
+      "classe": "exterior",
+      "corretora": "Conta de exemplo",
+      "titular": "exemplo",
+      "categoria_polites": "rv_multi_etf",
+      "observacao": "Posição fictícia.",
+      "fora_do_computo_gerenciavel": false
+    },
+    {
+      "ticker": "OURO-EX",
+      "nome": "Ouro (exemplo)",
+      "quantidade": 1,
+      "preco_medio": null,
+      "valor_atual": 10000.0,
+      "classe": "outros",
+      "corretora": "Conta de exemplo",
+      "titular": "exemplo",
+      "categoria_polites": "cambial_ouro",
+      "observacao": "Posição fictícia.",
+      "fora_do_computo_gerenciavel": false
+    },
+    {
+      "ticker": "ALFA3",
+      "nome": "Alfa Exemplo S.A.",
+      "quantidade": 1000,
+      "preco_medio": 9.0,
+      "valor_atual": 10000.0,
+      "classe": "acoes",
+      "corretora": "Conta de exemplo",
+      "titular": "exemplo",
+      "categoria_polites": "acoes",
+      "observacao": "Empresa fictícia.",
+      "fora_do_computo_gerenciavel": false
+    },
+    {
+      "ticker": "BETA4",
+      "nome": "Beta Exemplo S.A.",
+      "quantidade": 500,
+      "preco_medio": 18.0,
+      "valor_atual": 10000.0,
+      "classe": "acoes",
+      "corretora": "Conta de exemplo",
+      "titular": "exemplo",
+      "categoria_polites": "acoes",
+      "observacao": "Empresa fictícia.",
+      "fora_do_computo_gerenciavel": false
+    },
+    {
+      "ticker": "GAMA3",
+      "nome": "Gama Exemplo S.A. (subcarteira separada)",
+      "quantidade": 400,
+      "preco_medio": 11.0,
+      "valor_atual": 5000.0,
+      "classe": "acoes",
+      "corretora": "Conta de exemplo",
+      "titular": "exemplo",
+      "categoria_polites": "acoes",
+      "observacao": "Subcarteira separada de exemplo, com alternador dentro/fora do cômputo do Cockpit.",
+      "fora_do_computo_gerenciavel": false,
+      "carteira_separada": true
+    },
+    {
+      "ticker": "FII-EX11",
+      "nome": "FII Exemplo 11 (fictício)",
+      "quantidade": 400,
+      "preco_medio": 95.0,
+      "valor_atual": 40000.0,
+      "classe": "fii",
+      "corretora": "Conta de exemplo",
+      "titular": "exemplo",
+      "categoria_polites": "fii_debentures",
+      "observacao": "Posição fictícia.",
+      "fora_do_computo_gerenciavel": false
+    },
+    {
+      "ticker": "BTC",
+      "nome": "Bitcoin (exemplo)",
+      "quantidade": 0.01,
+      "preco_medio": 400000.0,
+      "valor_atual": 5000.0,
+      "classe": "cripto",
+      "corretora": "Conta de exemplo",
+      "titular": "exemplo",
+      "categoria_polites": "alternativo_btc",
+      "observacao": "Quantidade fictícia.",
+      "fora_do_computo_gerenciavel": false
+    },
+    {
+      "ticker": "PREV-EX",
+      "nome": "Previdência complementar separada (exemplo)",
+      "quantidade": 1,
+      "preco_medio": null,
+      "valor_atual": 80000.0,
+      "classe": "outros",
+      "corretora": "Conta de exemplo",
+      "titular": "exemplo",
+      "categoria_polites": "previdencia",
+      "observacao": "Linha separada de exemplo: fora do cômputo gerenciável, aporte próprio.",
+      "fora_do_computo_gerenciavel": true
+    }
+  ],
+  "aportes": [
+    {
+      "data": "2026-01-10",
+      "valor": 5000.0,
+      "descricao": "Aporte de exemplo"
+    }
+  ],
+  "proventos": [
+    {
+      "data": "2026-01-12",
+      "ticker": "FII-EX11",
+      "tipo": "rendimento_fii",
+      "valor": 320.0
+    }
+  ],
+  "operacoes": [
+    {
+      "data": "2026-01-05",
+      "tipo": "compra",
+      "ticker": "ALFA3",
+      "quantidade": 1000,
+      "preco": 9.0,
+      "taxas": 0.0
+    }
+  ],
+  "observacoes": [
+    "Todos os valores são redondos e fictícios, apenas para demonstrar o método."
+  ],
+  "caixa_detalhe": [
+    {
+      "origem": "Conta de exemplo",
+      "valor": 10000.0,
+      "titular": "exemplo",
+      "observacao": "Caixa fictício."
+    }
+  ],
+  "perimetro": {
+    "carteira_gerenciavel": {
+      "descricao": "Base do balanceamento (exemplo)",
+      "valor_referencia": 200000.0
+    },
+    "previdencia_separada": {
+      "descricao": "Previdência separada de exemplo, fora do cômputo",
+      "valor_referencia": 80000.0,
+      "aporte": "manter nível (exemplo)",
+      "incluir_no_balanceamento": false,
+      "aporte_especifico": 1000.0,
+      "evolucao": [
+        {
+          "data": "2026-01-15",
+          "saldo": 80000.0,
+          "aporte_no_periodo": 1000.0,
+          "observacao": "Linha de base fictícia"
+        }
+      ],
+      "mecanica": "categoria própria, fora das metas"
+    },
+    "patrimonio_familia": {
+      "descricao": "Gerenciável + previdência separada (exemplo)",
+      "valor_referencia": 280000.0
+    },
+    "alocacao_alvo_gerenciavel_pct": {
+      "liquidez_di_tesouro_selic": 18.8,
+      "rf_pos_ipca": 25.0,
+      "fiis": 15.0,
+      "acoes_br": 10.0,
+      "internacional_etf": 22.5,
+      "cambial_ouro": 6.2,
+      "alternativo_btc": 2.5
+    },
+    "decisao": "Alvo de exemplo; ajuste aos seus objetivos."
+  }
+}

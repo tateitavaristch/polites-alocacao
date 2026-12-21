@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Polites | Terminal Institucional de Alocação & Risco</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="assets/tailwind-config.js"></script>
+  <link rel="stylesheet" href="assets/polites.css">
+<script src="assets/boot.js"></script>
+</head>
+<body class="bg-[#080C14] text-gray-100 font-sans min-h-screen antialiased selection:bg-[#D4AF37] selection:text-black">
+
+  <!-- TOP HEADER / BANNER (OBJETIVO) -->
+  <header class="border-b border-gray-800 bg-[#0C1220] sticky top-0 z-50 px-6 py-2 shadow-xl">
+    <div class="max-w-[1440px] 2xl:max-w-[1600px] mx-auto flex flex-wrap justify-between items-center gap-3">
+      <div class="flex items-center space-x-2.5">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-400 via-amber-600 to-yellow-700 flex items-center justify-center font-black text-black text-base shadow">
+          A
+        </div>
+        <h1 class="font-extrabold tracking-wider text-base text-white">Polites<span class="text-amber-400">-IA</span></h1>
+        <span class="hidden sm:inline text-[10px] font-mono text-amber-300/90 bg-amber-500/10 border border-amber-500/30 px-2 py-0.5 rounded-full" id="header-regime-status">Bunker Macro</span>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="flex items-center space-x-2 text-xs">
+        <button id="btn-toggle-sandbox" onclick="alternarModoSimulacao()" title="Alternar entre Produção e Ambiente de Simulação/Teste" class="px-2.5 py-1 rounded-md bg-gray-900 hover:bg-gray-800 border border-gray-700 text-gray-300 font-mono text-[11px] flex items-center space-x-1.5 transition">
+          <span id="dot-sandbox" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span id="label-sandbox">Produção</span>
+        </button>
+        <div id="live-sync-badge" class="hidden sm:flex items-center space-x-1.5 bg-gray-900 border border-gray-800 px-2.5 py-1 rounded-md text-[11px] font-mono text-gray-300">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span id="live-sync-status">Sync <strong class="text-white" id="live-sync-time">18:00</strong></span>
+          <button onclick="forcarAtualizacaoDadosVivos()" title="Atualizar dados" class="text-gray-400 hover:text-amber-400 font-bold transition">⟳</button>
+        </div>
+        <button onclick="copiarOrdens()" class="px-3 py-1 rounded-md bg-amber-500 hover:bg-amber-400 text-black font-bold transition shadow text-xs">
+          Boleta
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <section id="polites-status-fontes" class="bg-[#0A0F1C] border-b border-gray-800 px-6 py-2 text-[11px] font-mono">
+    <div class="max-w-[1440px] 2xl:max-w-[1600px] mx-auto flex flex-wrap gap-x-4 gap-y-1 items-center text-gray-300">
+      <strong class="text-amber-300">Fontes:</strong><span id="polites-fontes-lista">carregando…</span>
+      <span class="text-gray-500">Longo prazo: a tendência de fundo (3-6 meses) alimenta a alocação; variação diária é só momento de entrada. Drivers são heurísticas declaradas, não recomendação de investimento.</span>
+    </div>
+  </section>
+  <!-- MACRO STRIP (COMPACTO — 1 LINHA) -->
+  <section class="bg-[#090E1A] border-b border-gray-800/80 px-6 py-1.5 text-[11px] font-mono">
+    <div class="max-w-[1440px] 2xl:max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2 text-gray-300">
+      <div class="flex items-center space-x-3 overflow-x-auto">
+        <div>USD/BRL <strong id="ms-usdbrl" class="text-white">5,18</strong> <span id="ms-usdbrl-chg" class="text-emerald-400">(-0,8%)</span></div>
+        <span class="text-gray-700">|</span>
+        <div title="Apreciação do EUR favorece B3">EUR/USD <strong id="ms-eurusd" class="text-emerald-300">1,0845</strong></div>
+        <span class="text-gray-700">|</span>
+        <div>DXY <strong id="ms-dxy" class="text-white">101,4</strong></div>
+        <span class="text-gray-700">|</span>
+        <div>US 10Y <strong id="ms-us10y" class="text-crimson">5,26%</strong></div>
+        <span class="text-gray-700">|</span>
+        <div>Ouro <strong id="ms-ouro" class="text-amber-300">$4.212</strong></div>
+        <span class="text-gray-700">|</span>
+        <div>WTI <strong id="ms-wti" class="text-white">$89,2</strong></div>
+        <span class="text-gray-700">|</span>
+        <div>Fluxo B3 (D+2) <strong id="ms-fluxob3" class="text-gray-400">sem dado</strong></div>
+      </div>
+      <div class="hidden xl:flex items-center space-x-2 text-[10px] text-gray-400">
+        <span title="Correlação USD vs Carteiras">USD vs Carteiras:</span>
+        <span>C1 <strong class="text-blue-300">-0,25</strong></span>
+        <span>•</span>
+        <span>C2 <strong class="text-amber-300">-0,48</strong></span>
+        <span>•</span>
+        <span>C3 <strong class="text-emerald-400">+0,88</strong></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- NAVIGATION TABS -->
+  <nav class="bg-[#0D1424] border-b border-gray-800 px-6 sticky top-[57px] z-40 shadow-md">
+    <div class="max-w-[1440px] 2xl:max-w-[1600px] mx-auto flex space-x-1 overflow-x-auto text-xs font-medium">
+      <button onclick="mudarAba('painel')" id="tab-btn-painel" class="tab-btn active px-3.5 py-3 text-white transition flex items-center space-x-1.5 whitespace-nowrap">
+        <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z"></path></svg>
+        <span>1. Painel Inicial (Carteira &amp; Balanceamento)</span>
+      </button>
+
+      <button onclick="mudarAba('prioridades')" id="tab-btn-prioridades" class="tab-btn px-3.5 py-3 text-gray-400 hover:text-white transition flex items-center space-x-1.5 whitespace-nowrap">
+        <svg class="w-4 h-4 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
+        <span>2. Prioridades (Aportes &amp; Migrações)</span>
+      </button>
+
+      <button onclick="mudarAba('alocacao')" id="tab-btn-alocacao" class="tab-btn px-3.5 py-3 text-gray-400 hover:text-white transition flex items-center space-x-1.5 whitespace-nowrap">
+        <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"></path></svg>
+        <span>3. Cockpit Ações (Sub-Carteiras + Greenblatt)</span>
+      </button>
+
+
+      <button onclick="mudarAba('opcoes')" id="tab-btn-opcoes" class="tab-btn px-3.5 py-3 text-gray-400 hover:text-white transition flex items-center space-x-1.5 whitespace-nowrap">
+        <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+        <span>4. Travas &amp; Opções (Estruturadas)</span>
+      </button>
+
+      <button onclick="mudarAba('wdo')" id="tab-btn-wdo" class="tab-btn px-3.5 py-3 text-gray-400 hover:text-white transition flex items-center space-x-1.5 whitespace-nowrap">
+        <svg class="w-4 h-4 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+        <span>5. Radar Global, IBOV, WDO &amp; ETFs</span>
+      </button>
+
+      <button onclick="mudarAba('irpf')" id="tab-btn-irpf" class="tab-btn px-3.5 py-3 text-gray-400 hover:text-white transition flex items-center space-x-1.5 whitespace-nowrap">
+        <svg class="w-4 h-4 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+        <span>6. Custódia Real &amp; IRPF</span>
+      </button>
+
+      <button onclick="mudarAba('societario')" id="tab-btn-societario" class="tab-btn px-3.5 py-3 text-gray-400 hover:text-white transition flex items-center space-x-1.5 whitespace-nowrap">
+        <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+        <span>7. Fluxo B3 &amp; CVM</span>
+      </button>
+
+      <button onclick="mudarAba('racional')" id="tab-btn-racional" class="tab-btn px-3.5 py-3 text-gray-400 hover:text-white transition flex items-center space-x-1.5 whitespace-nowrap">
+        <svg class="w-4 h-4 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path></svg>
+        <span>8. Risco, Mindset &amp; 7 Pilares</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- BANNER MODO SIMULAÇÃO / AMBIENTE DE TESTE (OCULTO EM PRODUÇÃO) -->
+  <div id="sandbox-warning-banner" class="hidden bg-amber-500/15 border-b border-amber-500/40 px-6 py-2 text-xs text-amber-200">
+    <div class="max-w-[1440px] 2xl:max-w-[1600px] mx-auto flex flex-wrap justify-between items-center gap-2">
+      <div class="flex items-center space-x-2">
+        <span class="px-2 py-0.5 rounded bg-amber-500 text-black font-black font-mono text-[10px]">AMBIENTE DE TESTE / SIMULAÇÃO</span>
+        <span>Protocolo Setup 3.2 ativo: valide mudanças abruptas de horário, regime ou parâmetros aqui antes de operar em conta real.</span>
+      </div>
+      <button onclick="alternarModoSimulacao()" class="text-[11px] underline text-amber-300 hover:text-white font-bold">Voltar para Produção</button>
+    </div>
+  </div>
+
+  <!-- MAIN TAB CONTENT CONTAINER -->
+  <main class="max-w-[1440px] 2xl:max-w-[1600px] mx-auto px-4 sm:px-6 py-6">
+
+    <!-- =================================================================== -->
+    <!-- TAB 1 (DEFAULT): PAINEL INICIAL — CARTEIRA ATUAL & DISTRIBUIÇÃO APORTE -->
+    <!-- =================================================================== -->
+    <script src="assets/sections/tab-painel.js"></script>
+    
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: COCKPIT DE CARTEIRAS DE AÇÕES (MONEYMAKER 3 SUB-CARTEIRAS)  -->
+    <!-- =================================================================== -->
+    <!-- =================================================================== -->
+    <!-- TAB 2: PRIORIDADES DINÂMICAS DE APORTES E MIGRAÇÕES                 -->
+    <!-- =================================================================== -->
+    <script src="assets/sections/tab-prioridades.js"></script>
+    
+
+    <script src="assets/sections/tab-alocacao.js"></script>
+    
+
+    <!-- Scanner Greenblatt fundido no Cockpit Ações (aba 3), sem aba própria. -->
+
+    <!-- =================================================================== -->
+    <!-- TAB 4: MATRIZ DE TRAVAS & OPÇÕES (BLACK-SCHOLES / BAW)             -->
+    <!-- =================================================================== -->
+    <script src="assets/sections/tab-opcoes.js"></script>
+    
+
+    <!-- =================================================================== -->
+    <!-- TAB 5: RADAR GLOBAL, CORRELAÇÕES IBOV, WDO, SETUP & FONTES         -->
+    <!-- =================================================================== -->
+    <script src="assets/sections/tab-wdo.js"></script>
+    
+
+    <!-- =================================================================== -->
+    <!-- TAB 5: GESTÃO TRIBUTÁRIA IRPF & DIÁRIO DE TRADING                   -->
+    <!-- =================================================================== -->
+    <script src="assets/sections/tab-irpf.js"></script>
+    
+
+  
+    <!-- =================================================================== -->
+    <!-- TAB 6: FLUXO ESTRANGEIRO & GOVERNANÇA SOCIETÁRIA (B3 / CVM / BACEN)-->
+    <!-- =================================================================== -->
+    
+
+  
+    <!-- =================================================================== -->
+    <!-- TAB 6: FLUXO ESTRANGEIRO & GOVERNANÇA SOCIETÁRIA (B3 / CVM / BACEN)-->
+    <!-- =================================================================== -->
+    <script src="assets/sections/tab-societario.js"></script>
+    
+
+    <!-- =================================================================== -->
+    <!-- TAB 8: GESTÃO DE RISCO, MINDSET, 20 VIESES & 7 PILARES              -->
+    <!-- =================================================================== -->
+    <script src="assets/sections/tab-racional.js"></script>
+    </main>
+
+  <script src="assets/sections/modal-boleta.js"></script>
+    <script src="assets/app-01.js"></script>
+  <script src="assets/app-02.js"></script>
+  <script src="assets/app-03.js"></script>
+  <script src="assets/app-04.js"></script>
+  <script src="assets/app-05.js"></script>
+  <script src="assets/app-06.js"></script>
+  <script src="assets/app-07.js"></script>
+  <script src="assets/sections/modais.js"></script>
+</body>
+</html>

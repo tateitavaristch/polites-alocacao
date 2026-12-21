@@ -1,0 +1,48 @@
+{
+  "timestamp": "2026-01-15T08:00:00-03:00",
+  "timestamp_legivel": "15/01/2026 08:00 (exemplo)",
+  "agente": "exemplo",
+  "fonte": "snapshot sintético",
+  "ativos_ok": 8,
+  "ativos_total": 8,
+  "score_abertura_b3": 12,
+  "vies_pregao": "neutro (exemplo)",
+  "gap_estimado_pct": 0.2,
+  "pro_count": 3,
+  "contra_count": 2,
+  "neutro_count": 3,
+  "drivers_detectados": {
+    "base": "tendência de fundo (exemplo)",
+    "regime": "neutro",
+    "juros": "neutro",
+    "fluxo": "neutro",
+    "commodities": "neutro",
+    "cenario_critico_50_offshore": false,
+    "meta_offshore_pct": 28,
+    "evidencias": {
+      "regime": "exemplo",
+      "juros": "exemplo",
+      "commodities": "exemplo",
+      "fluxo": "exemplo"
+    },
+    "natureza": "heurística declarada",
+    "regras": {
+      "regime": "média longa do câmbio",
+      "juros": "média longa do juro longo",
+      "commodities": "maioria acima da média longa",
+      "fluxo": "saldo de 60 pregões confirmado por 20",
+      "cenario_critico": "quatro drivers adversos + fluxo muito negativo"
+    }
+  },
+  "momento_entrada": {
+    "base": "timing (exemplo)",
+    "score_abertura_b3": 12,
+    "vies_pregao": "neutro",
+    "gap_estimado_pct": 0.2,
+    "natureza": "momento de entrada, não alocação"
+  },
+  "correlacoes_ibov_resumo": "exemplo",
+  "correlacoes_ibov": [],
+  "ativos": [],
+  "passos_pre_pregao": []
+}

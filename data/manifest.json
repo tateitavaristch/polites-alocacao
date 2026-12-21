@@ -1,0 +1,33 @@
+{
+  "fontes": {
+    "fluxo": {
+      "status": "exemplo",
+      "coletado_em": "2026-01-15T08:00:00-03:00",
+      "referencia": "exemplo",
+      "registros": 20,
+      "detalhe": "snapshot sintético de demonstração"
+    },
+    "societario": {
+      "status": "exemplo",
+      "coletado_em": "2026-01-15T08:00:00-03:00",
+      "referencia": "exemplo",
+      "registros": 3,
+      "detalhe": "empresas fictícias"
+    },
+    "radar": {
+      "status": "exemplo",
+      "coletado_em": "2026-01-15T08:00:00-03:00",
+      "referencia": "exemplo",
+      "registros": 8,
+      "detalhe": "snapshot sintético de demonstração"
+    },
+    "fundamentus": {
+      "status": "exemplo",
+      "coletado_em": "2026-01-15T08:00:00-03:00",
+      "referencia": "exemplo",
+      "registros": 36,
+      "detalhe": "universo fictício"
+    }
+  },
+  "atualizado_em": "2026-01-15T08:00:00-03:00"
+}

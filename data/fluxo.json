@@ -1,0 +1,397 @@
+{
+  "meta": {
+    "coletado_em": "2026-01-15T08:00:00-03:00",
+    "fonte_fluxo": "exemplo sintético",
+    "fonte_cambio": "exemplo sintético",
+    "defasagem": "D+2 (exemplo)"
+  },
+  "fluxo_macro": {
+    "saldo_dia_d2": {
+      "data_pregao": "13/01/2026",
+      "valor_milhoes": 5.48
+    },
+    "saldo_semana_milhoes": -2329.96,
+    "tendencia": {
+      "saldo_20_pregoes_milhoes": -2697.86,
+      "saldo_60_pregoes_milhoes": -6474.86,
+      "pregoes_disponiveis": 20,
+      "natureza": "exemplo sintético"
+    },
+    "saldo_mes_milhoes": -3815.71,
+    "mes_referencia": "01/2026",
+    "sequencia_mesmo_sinal_pregoes": 2,
+    "absorcao_ultimos_5_pregoes_mi": {
+      "institucional_mi": 1200.0,
+      "pessoa_fisica_mi": 300.0,
+      "inst_financeira_mi": -100.0,
+      "outros_mi": 50.0
+    },
+    "serie_diaria_recente": [
+      {
+        "data": "20/01/2026",
+        "saldo_mi": 5.48,
+        "institucional_mi": 551.02,
+        "pessoa_fisica_mi": -40.51
+      },
+      {
+        "data": "19/01/2026",
+        "saldo_mi": -773.65,
+        "institucional_mi": 645.01,
+        "pessoa_fisica_mi": 116.9
+      },
+      {
+        "data": "18/01/2026",
+        "saldo_mi": -514.67,
+        "institucional_mi": 695.39,
+        "pessoa_fisica_mi": -49.91
+      },
+      {
+        "data": "17/01/2026",
+        "saldo_mi": -162.16,
+        "institucional_mi": -95.23,
+        "pessoa_fisica_mi": -10.64
+      },
+      {
+        "data": "16/01/2026",
+        "saldo_mi": -884.96,
+        "institucional_mi": 565.56,
+        "pessoa_fisica_mi": 215.42
+      },
+      {
+        "data": "15/01/2026",
+        "saldo_mi": 184.18,
+        "institucional_mi": -210.43,
+        "pessoa_fisica_mi": 54.61
+      },
+      {
+        "data": "14/01/2026",
+        "saldo_mi": -347.1,
+        "institucional_mi": 305.09,
+        "pessoa_fisica_mi": 123.63
+      },
+      {
+        "data": "13/01/2026",
+        "saldo_mi": -221.11,
+        "institucional_mi": -99.88,
+        "pessoa_fisica_mi": 195.86
+      },
+      {
+        "data": "12/01/2026",
+        "saldo_mi": -581.25,
+        "institucional_mi": 61.63,
+        "pessoa_fisica_mi": 69.12
+      },
+      {
+        "data": "11/01/2026",
+        "saldo_mi": -520.47,
+        "institucional_mi": 286.31,
+        "pessoa_fisica_mi": 101.18
+      },
+      {
+        "data": "10/01/2026",
+        "saldo_mi": 688.31,
+        "institucional_mi": -45.72,
+        "pessoa_fisica_mi": 242.28
+      },
+      {
+        "data": "09/01/2026",
+        "saldo_mi": 153.17,
+        "institucional_mi": -70.62,
+        "pessoa_fisica_mi": 98.08
+      },
+      {
+        "data": "08/01/2026",
+        "saldo_mi": 197.28,
+        "institucional_mi": 493.6,
+        "pessoa_fisica_mi": -82.83
+      },
+      {
+        "data": "07/01/2026",
+        "saldo_mi": 70.25,
+        "institucional_mi": 196.07,
+        "pessoa_fisica_mi": 216.45
+      },
+      {
+        "data": "06/01/2026",
+        "saldo_mi": -442.09,
+        "institucional_mi": 558.63,
+        "pessoa_fisica_mi": 112.47
+      },
+      {
+        "data": "05/01/2026",
+        "saldo_mi": -336.29,
+        "institucional_mi": 363.94,
+        "pessoa_fisica_mi": 117.31
+      },
+      {
+        "data": "04/01/2026",
+        "saldo_mi": 184.42,
+        "institucional_mi": 465.11,
+        "pessoa_fisica_mi": 130.71
+      },
+      {
+        "data": "03/01/2026",
+        "saldo_mi": 441.34,
+        "institucional_mi": 353.9,
+        "pessoa_fisica_mi": 216.19
+      },
+      {
+        "data": "02/01/2026",
+        "saldo_mi": 134.14,
+        "institucional_mi": -29.28,
+        "pessoa_fisica_mi": 54.29
+      },
+      {
+        "data": "01/01/2026",
+        "saldo_mi": 27.32,
+        "institucional_mi": 478.83,
+        "pessoa_fisica_mi": -68.45
+      }
+    ],
+    "serie_completa": [
+      {
+        "data": "20/01/2026",
+        "saldo_mi": 5.48,
+        "institucional_mi": 551.02,
+        "pessoa_fisica_mi": -40.51
+      },
+      {
+        "data": "19/01/2026",
+        "saldo_mi": -773.65,
+        "institucional_mi": 645.01,
+        "pessoa_fisica_mi": 116.9
+      },
+      {
+        "data": "18/01/2026",
+        "saldo_mi": -514.67,
+        "institucional_mi": 695.39,
+        "pessoa_fisica_mi": -49.91
+      },
+      {
+        "data": "17/01/2026",
+        "saldo_mi": -162.16,
+        "institucional_mi": -95.23,
+        "pessoa_fisica_mi": -10.64
+      },
+      {
+        "data": "16/01/2026",
+        "saldo_mi": -884.96,
+        "institucional_mi": 565.56,
+        "pessoa_fisica_mi": 215.42
+      },
+      {
+        "data": "15/01/2026",
+        "saldo_mi": 184.18,
+        "institucional_mi": -210.43,
+        "pessoa_fisica_mi": 54.61
+      },
+      {
+        "data": "14/01/2026",
+        "saldo_mi": -347.1,
+        "institucional_mi": 305.09,
+        "pessoa_fisica_mi": 123.63
+      },
+      {
+        "data": "13/01/2026",
+        "saldo_mi": -221.11,
+        "institucional_mi": -99.88,
+        "pessoa_fisica_mi": 195.86
+      },
+      {
+        "data": "12/01/2026",
+        "saldo_mi": -581.25,
+        "institucional_mi": 61.63,
+        "pessoa_fisica_mi": 69.12
+      },
+      {
+        "data": "11/01/2026",
+        "saldo_mi": -520.47,
+        "institucional_mi": 286.31,
+        "pessoa_fisica_mi": 101.18
+      },
+      {
+        "data": "10/01/2026",
+        "saldo_mi": 688.31,
+        "institucional_mi": -45.72,
+        "pessoa_fisica_mi": 242.28
+      },
+      {
+        "data": "09/01/2026",
+        "saldo_mi": 153.17,
+        "institucional_mi": -70.62,
+        "pessoa_fisica_mi": 98.08
+      },
+      {
+        "data": "08/01/2026",
+        "saldo_mi": 197.28,
+        "institucional_mi": 493.6,
+        "pessoa_fisica_mi": -82.83
+      },
+      {
+        "data": "07/01/2026",
+        "saldo_mi": 70.25,
+        "institucional_mi": 196.07,
+        "pessoa_fisica_mi": 216.45
+      },
+      {
+        "data": "06/01/2026",
+        "saldo_mi": -442.09,
+        "institucional_mi": 558.63,
+        "pessoa_fisica_mi": 112.47
+      },
+      {
+        "data": "05/01/2026",
+        "saldo_mi": -336.29,
+        "institucional_mi": 363.94,
+        "pessoa_fisica_mi": 117.31
+      },
+      {
+        "data": "04/01/2026",
+        "saldo_mi": 184.42,
+        "institucional_mi": 465.11,
+        "pessoa_fisica_mi": 130.71
+      },
+      {
+        "data": "03/01/2026",
+        "saldo_mi": 441.34,
+        "institucional_mi": 353.9,
+        "pessoa_fisica_mi": 216.19
+      },
+      {
+        "data": "02/01/2026",
+        "saldo_mi": 134.14,
+        "institucional_mi": -29.28,
+        "pessoa_fisica_mi": 54.29
+      },
+      {
+        "data": "01/01/2026",
+        "saldo_mi": 27.32,
+        "institucional_mi": 478.83,
+        "pessoa_fisica_mi": -68.45
+      }
+    ],
+    "ptax_recente": [
+      {
+        "data": "05/01/2026",
+        "ptax_venda": 5.05
+      },
+      {
+        "data": "06/01/2026",
+        "ptax_venda": 5.06
+      },
+      {
+        "data": "07/01/2026",
+        "ptax_venda": 5.07
+      },
+      {
+        "data": "08/01/2026",
+        "ptax_venda": 5.08
+      },
+      {
+        "data": "09/01/2026",
+        "ptax_venda": 5.09
+      },
+      {
+        "data": "10/01/2026",
+        "ptax_venda": 5.1
+      },
+      {
+        "data": "11/01/2026",
+        "ptax_venda": 5.11
+      },
+      {
+        "data": "12/01/2026",
+        "ptax_venda": 5.12
+      },
+      {
+        "data": "13/01/2026",
+        "ptax_venda": 5.13
+      },
+      {
+        "data": "14/01/2026",
+        "ptax_venda": 5.14
+      }
+    ]
+  },
+  "kpis_fluxo": {
+    "saldo_ultimo_dia_mi": 5.48,
+    "saldo_mes_atual_mi": -3815.71
+  },
+  "societario_empresas": [
+    {
+      "ticker": "ALFA3",
+      "empresa": "Alfa Exemplo S.A.",
+      "setor": "Energia",
+      "segmento_listagem": "Exemplo",
+      "tipo_controle": "Pulverizado (exemplo)",
+      "controlador": "Sem controlador (exemplo)",
+      "free_float_pct": 70.0,
+      "part_estrangeira_est_pct": 30.0,
+      "origem_capital": "Exemplo",
+      "acionistas_relevantes": [
+        {
+          "nome": "Fundo Exemplo",
+          "pct": 5.0,
+          "tipo": "Institucional"
+        }
+      ],
+      "acordo_acionistas": "Não",
+      "tendencia_smart_money": "Neutra (exemplo)",
+      "fato_relevante_recente": "Nenhum (exemplo)",
+      "cruzamento_score": "EXEMPLO",
+      "motivo_cruzamento": "Empresa fictícia."
+    },
+    {
+      "ticker": "BETA4",
+      "empresa": "Beta Exemplo S.A.",
+      "setor": "Saneamento",
+      "segmento_listagem": "Exemplo",
+      "tipo_controle": "Pulverizado (exemplo)",
+      "controlador": "Sem controlador (exemplo)",
+      "free_float_pct": 70.0,
+      "part_estrangeira_est_pct": 30.0,
+      "origem_capital": "Exemplo",
+      "acionistas_relevantes": [
+        {
+          "nome": "Fundo Exemplo",
+          "pct": 5.0,
+          "tipo": "Institucional"
+        }
+      ],
+      "acordo_acionistas": "Não",
+      "tendencia_smart_money": "Neutra (exemplo)",
+      "fato_relevante_recente": "Nenhum (exemplo)",
+      "cruzamento_score": "EXEMPLO",
+      "motivo_cruzamento": "Empresa fictícia."
+    },
+    {
+      "ticker": "GAMA3",
+      "empresa": "Gama Exemplo S.A.",
+      "setor": "Financeiro",
+      "segmento_listagem": "Exemplo",
+      "tipo_controle": "Pulverizado (exemplo)",
+      "controlador": "Sem controlador (exemplo)",
+      "free_float_pct": 70.0,
+      "part_estrangeira_est_pct": 30.0,
+      "origem_capital": "Exemplo",
+      "acionistas_relevantes": [
+        {
+          "nome": "Fundo Exemplo",
+          "pct": 5.0,
+          "tipo": "Institucional"
+        }
+      ],
+      "acordo_acionistas": "Não",
+      "tendencia_smart_money": "Neutra (exemplo)",
+      "fato_relevante_recente": "Nenhum (exemplo)",
+      "cruzamento_score": "EXEMPLO",
+      "motivo_cruzamento": "Empresa fictícia."
+    }
+  ],
+  "societario_status": {
+    "status": "exemplo",
+    "data_referencia": "2026-01",
+    "aviso": "Dados fictícios de demonstração."
+  },
+  "fatos_relevantes": []
+}
