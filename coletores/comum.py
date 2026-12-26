@@ -1,4 +1,4 @@
-"""Utilidades compartilhadas dos coletores Polites.
+"""Utilidades compartilhadas dos coletores POLITES Vivo.
 
 Regras de integridade:
 - Nenhuma base boa é sobrescrita sem validação prévia do coletor.

@@ -1,10 +1,10 @@
 """
 ===============================================================================
-Polites: AGENTE DE RADAR GLOBAL, ROTINA PRE-PREGAO & ANALISE INTERMERCADOS
+POLITES-IA: AGENTE DE RADAR GLOBAL, ROTINA PRE-PREGAO & ANALISE INTERMERCADOS
 ===============================================================================
 Base de coleta intermercados (Yahoo Finance v8 API, serie diaria de 1 ano).
 
-Filosofia : longo prazo, geracao de riqueza
+Filosofia (definida por usuário em 20/12/2026): longo prazo, geracao de riqueza
 e protecao futuras. A TENDENCIA DE FUNDO (medias e variacoes de 3-6 meses,
 nivel versus historico de 1 ano) e o motor dos cenarios de alocacao.
 Variacao diaria/mensal, score de abertura, gap e correlacoes de 30 pregoes
@@ -28,7 +28,7 @@ from datetime import datetime, timezone
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
-# 20 ativos intermercados alinhados ao Racional & Drivers de Mercado
+# 22 ativos intermercados alinhados ao Racional & Drivers de Mercado
 SYMBOLS = {
     # Asia
     "nikkei": {"ticker": "^N225", "nome": "Nikkei 225 (Japao)", "grupo": "asia", "corr_b3": 1},
@@ -49,6 +49,8 @@ SYMBOLS = {
     "ouro": {"ticker": "GC=F", "nome": "Ouro (Spot/Fut)", "grupo": "commodities", "corr_b3": 0},
     "boi": {"ticker": "LE=F", "nome": "Boi Gordo (Live Cattle)", "grupo": "commodities", "corr_b3": 1},
     "trigo": {"ticker": "ZW=F", "nome": "Trigo (Wheat)", "grupo": "commodities", "corr_b3": -1},
+    "brent": {"ticker": "BZ=F", "nome": "Petroleo Brent", "grupo": "commodities", "corr_b3": 1},
+    "minerio": {"ticker": "TIO=F", "nome": "Minerio de Ferro 62,00% Fe (CME TIO)", "grupo": "commodities", "corr_b3": 1},
     # Brasil & Correlacoes IBOV
     "ibov": {"ticker": "^BVSP", "nome": "Ibovespa", "grupo": "brasil", "corr_b3": 1},
     "ewz": {"ticker": "EWZ", "nome": "EWZ (Brasil ADR/ETF NY)", "grupo": "brasil", "corr_b3": 1},
@@ -124,6 +126,12 @@ def fetch_yahoo_quote(ticker):
             price = price / 10.0
         if price is None and valid_closes:
             price = valid_closes[-1]
+        # Guarda de sanidade: regularMarketPrice de alguns futuros (ex.:
+        # TIO=F minério) vem de contrato/unidade divergente do fechamento
+        # da série; desvio >25% do último fechamento usa o fechamento.
+        if price is not None and valid_closes and valid_closes[-1]:
+            if abs(price / valid_closes[-1] - 1) > 0.25:
+                price = valid_closes[-1]
 
         prev = valid_closes[-2] if len(valid_closes) >= 2 else (meta.get("chartPreviousClose") or meta.get("previousClose"))
         if ticker == "^TNX" and prev is not None and prev > 20:

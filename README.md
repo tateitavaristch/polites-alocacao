@@ -18,6 +18,10 @@ fundamentos. Nenhuma posição, conta ou número real.
 > portfolio and fictional companies. Heuristics are declared as
 > heuristics; this is not investment advice. MIT license.
 
+Cada seção tem um botão **"?"** que abre, por clique ou toque, a lógica
+de funcionamento, o uso, o próximo passo e os limites daquela ferramenta
+(`assets/app-09-manual.js`; auditoria em `docs/auditoria-secoes-manual.md`).
+
 ## O método, antes do código
 
 A maioria dos painéis de carteira mistura duas perguntas diferentes:

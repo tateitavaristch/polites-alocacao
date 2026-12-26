@@ -1,13 +1,13 @@
     // =====================================================================
     // ABA PRIORIDADES — REGRAS DINÂMICAS DE APORTES E MIGRAÇÕES
-    // (plano de transição de exemplo)
+    // (plano de transição aprovado por usuário em 20/12/2026)
     //
     // Nada aqui é texto fixo de "prioridade do momento": estágio, buracos,
     // excessos, próxima entrada, próxima saída, régua de aporte e portões
     // são recalculados da carteira real a cada propagação — a mesma fonte
     // de verdade do Painel Inicial e do Cockpit (calcularSnapshotPatrimonial
     // + politesEstadoAcoes). Realocar saldos, registrar aporte (Painel ou
-    // Cockpit), efetivar aporte geral ou alternar a carteira do subcarteira
+    // Cockpit), efetivar aporte geral ou alternar a carteira da subcarteira
     // dentro/fora muda as regras exibidas na hora.
     //
     // Regras do plano:
@@ -21,33 +21,36 @@
     //  previdência separada (fora do cômputo, aporte mantido) e BTC.
     //  Régua por estágio (por R$ 10 mil): A (intl <10%) 8/2; B (intl
     //  10-18%) 5/3/2; C (intl >18%) 4/2/3/1 com BTC até o teto.
-    //  Metas usadas: as metas-base do plano (ou personalizadas, se ativas);
-    //  o tilt de tendência ajusta ritmo, nunca a ordem.
+    //  Metas usadas: as do snapshot (tilt/crítico/fixas/personalizadas);
+    //  o tilt muda buracos e ritmo, a ordem de entrada segue a do plano.
     // =====================================================================
     const POLITES_PRIORIDADES_ORDEM_ENTRADA = ['rv_multi_etf', 'acoes', 'cambial_ouro', 'alternativo_btc'];
     const POLITES_PRIORIDADES_PORTAO_INTL_A = 10;
     const POLITES_PRIORIDADES_PORTAO_INTL_B = 18;
 
     function politesPrioridadesMetas(snap) {
+      // Prioridades ouve o tilt (auditoria 26/12/2026): metas são as do
+      // snapshot — dinâmicas com tilt/crítico, fixas ou personalizadas —
+      // a mesma fonte do Painel. Mudar driver muda buracos e régua.
       const metas = {};
       MACRO_ALLOC_BUCKETS.forEach(b => {
-        metas[b.id] = snap && snap.isCustomMeta ? snap.rows[b.id].metaMomentoPct : b.metaPct;
+        metas[b.id] = snap && snap.rows[b.id] ? snap.rows[b.id].metaMomentoPct : b.metaPct;
       });
       return metas;
     }
 
     function politesPrioridadesEstagio(intlPct, acoesPct, metaAcoesPct) {
       if (intlPct < POLITES_PRIORIDADES_PORTAO_INTL_A) {
-        return { id: 'A', nome: 'A — fechar o zero', condicao: `Internacional ${intlPct.toFixed(1)}% < portão de 10%`,
+        return { id: 'A', nome: 'A — fechar o zero', condicao: `Internacional ${intlPct.toFixed(2)}% < portão de 10,00%`,
           pesos: { rv_multi_etf: 0.8, acoes: 0.2 },
           descricao: 'Concentrar no estrangeiro antes de fechar a meta de ações: é o maior buraco e a única proteção em zero.' };
       }
       if (intlPct <= POLITES_PRIORIDADES_PORTAO_INTL_B) {
-        return { id: 'B', nome: 'B — equilibrar', condicao: `Internacional ${intlPct.toFixed(1)}% entre 10% e 18%${acoesPct < metaAcoesPct ? `; ações ${acoesPct.toFixed(1)}% abaixo da meta de ${metaAcoesPct.toFixed(1)}%` : '; ações já na meta'}`,
+        return { id: 'B', nome: 'B — equilibrar', condicao: `Internacional ${intlPct.toFixed(2)}% entre 10,00% e 18,00%${acoesPct < metaAcoesPct ? `; ações ${acoesPct.toFixed(2)}% abaixo da meta de ${metaAcoesPct.toFixed(2)}%` : '; ações já na meta'}`,
           pesos: { rv_multi_etf: 0.5, acoes: 0.3, cambial_ouro: 0.2 },
           descricao: 'Exterior continua primeiro, ações ganham ritmo e cambial/ouro entra como complemento.' };
       }
-      return { id: 'C', nome: 'C — completar', condicao: `Internacional ${intlPct.toFixed(1)}% > 18%`,
+      return { id: 'C', nome: 'C — completar', condicao: `Internacional ${intlPct.toFixed(2)}% > 18,00%`,
         pesos: { rv_multi_etf: 0.4, acoes: 0.2, cambial_ouro: 0.3, alternativo_btc: 0.1 },
         descricao: 'Completar cambial/ouro e BTC até o teto, mantendo o internacional rumo à meta.' };
     }
@@ -103,7 +106,7 @@
       const saldos = {};
       MACRO_ALLOC_BUCKETS.forEach(b => { saldos[b.id] = parseFloat(snap.rows[b.id].curVal) || 0; });
       // Ações pela posição COMPUTADA (alternador da subcarteira): dentro, os
-      // aportes regulares na subcarteira abatem o buraco; fora, correm em paralelo e o
+      // R$ 400/mês em subcarteira separada abatem o buraco; fora, correm em paralelo e o
       // buraco de ações é o da meta inteira. Totais gerais não mudam.
       saldos.acoes = est.atual;
       const linhas = {};
@@ -165,7 +168,7 @@
       migracaoCaixa.sobraLiquidez = politesRound2(Math.max(0, caixaRestante));
 
       const saidas = [
-        { ordem: 1, id: 'caixa', titulo: 'Caixa disponível',
+        { ordem: 1, id: 'caixa', titulo: 'Caixa em aplicação automática (XP)',
           valor: politesRound2(caixaDisponivel),
           status: caixaDisponivel > 0.01 ? 'ativa — sai primeiro' : 'concluída/indisponível',
           detalhe: 'Fricção zero; custo de oportunidade enquanto parado. Financia o portão internacional e depois ações.' },
@@ -211,7 +214,7 @@
       const snap = snapOpt || calcularSnapshotPatrimonial();
       const pr = politesPrioridadesEstado(snap);
       const fmt = v => `R$ ${(Number(v) || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-      const pct1 = v => `${(Number(v) || 0).toFixed(1).replace('.', ',')}%`;
+      const pct1 = v => `${(Number(v) || 0).toFixed(2).replace('.', ',')}%`;
       const nome = id => (MACRO_ALLOC_BUCKETS.find(b => b.id === id) || {}).curto || id;
       const cor = id => (MACRO_ALLOC_BUCKETS.find(b => b.id === id) || {}).cor || '#9CA3AF';
 
@@ -222,7 +225,7 @@
         else if (snap.novoAporte > 0) aporteInformado = snap.novoAporte;
       } catch (e) {}
       const inp = document.getElementById('prioridades-aporte-valor');
-      if (inp && document.activeElement !== inp) inp.value = aporteInformado || '';
+      if (inp && document.activeElement !== inp) inp.value = aporteInformado ? Number(aporteInformado).toFixed(2) : '';
 
       const regua10k = politesPrioridadesDistribuirAporte(10000, pr.saldos, pr.total, pr.metas);
       const distInformado = politesPrioridadesDistribuirAporte(aporteInformado, pr.saldos, pr.total, pr.metas);
@@ -273,10 +276,10 @@
         .join(' · ') || 'sem caixa disponível para migrar';
 
       const portoesHtml = pr.estagio.id === 'A'
-        ? `Ao atingir <strong class="text-white">10% internacional</strong> (faltam ${fmt(pr.faltaPortaoA)} na base atual), o estágio vira <strong class="text-white">B</strong>: a régua muda de 8/2 para 5/3/2 e cambial/ouro entra. Depois, aos <strong class="text-white">18%</strong> (faltam ${fmt(pr.faltaPortaoB)}), vira <strong class="text-white">C</strong>: 4/2/3/1 com BTC até o teto de ${pct1(pr.metas.alternativo_btc)}.`
+        ? `Ao atingir <strong class="text-white">10,00% internacional</strong> (faltam ${fmt(pr.faltaPortaoA)} na base atual), o estágio vira <strong class="text-white">B</strong>: a régua muda de 8/2 para 5/3/2 e cambial/ouro entra. Depois, aos <strong class="text-white">18,00%</strong> (faltam ${fmt(pr.faltaPortaoB)}), vira <strong class="text-white">C</strong>: 4/2/3/1 com BTC até o teto de ${pct1(pr.metas.alternativo_btc)}.`
         : (pr.estagio.id === 'B'
-          ? `Ao atingir <strong class="text-white">18% internacional</strong> (faltam ${fmt(pr.faltaPortaoB)} na base atual), o estágio vira <strong class="text-white">C</strong>: a régua muda de 5/3/2 para 4/2/3/1 e o BTC entra até o teto de ${pct1(pr.metas.alternativo_btc)}. Se o internacional cair abaixo de 10%, volta ao estágio A (8/2) automaticamente.`
-          : `Estágio final da transição: ao fechar os buracos, a régua vira manutenção por bandas (revisão anual ou desvio &gt; ~5 p.p.). Se o internacional cair para 18% ou menos, volta ao estágio B; abaixo de 10%, ao A — automaticamente.`);
+          ? `Ao atingir <strong class="text-white">18,00% internacional</strong> (faltam ${fmt(pr.faltaPortaoB)} na base atual), o estágio vira <strong class="text-white">C</strong>: a régua muda de 5/3/2 para 4/2/3/1 e o BTC entra até o teto de ${pct1(pr.metas.alternativo_btc)}. Se o internacional cair abaixo de 10,00%, volta ao estágio A (8/2) automaticamente.`
+          : `Estágio final da transição: ao fechar os buracos, a régua vira manutenção por bandas (revisão anual ou desvio &gt; ~5,00 p.p.). Se o internacional cair para 18,00% ou menos, volta ao estágio B; abaixo de 10,00%, ao A — automaticamente.`);
 
       box.innerHTML = `
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-2">
@@ -307,7 +310,7 @@
             <tbody>${linhasTabela}</tbody>
           </table>
         </div>
-        <div class="text-[11px] text-gray-500">Ações pela posição computada do Cockpit: subcarteira separada ${pr.estAcoes.subcarteiraDentro ? '<strong class="text-amber-300">dentro</strong> — aportes de R$ 400/mês abatem o buraco de ações' : '<strong class="text-amber-300">fora</strong> — correm em paralelo e o buraco de ações é o da meta inteira'} (alternador no Cockpit; totais gerais intactos). Previdência da previdência separada (${fmt(pr.previdencia)}) fora do cômputo, aporte mantido, não é excesso nem fonte.</div>
+        <div class="text-[11px] text-gray-500">Ações pela posição computada do Cockpit: Subcarteira separada ${pr.estAcoes.subcarteiraDentro ? '<strong class="text-amber-300">dentro</strong> — aportes de R$ 400,00/mês abatem o buraco de ações' : '<strong class="text-amber-300">fora</strong> — correm em paralelo e o buraco de ações é o da meta inteira'} (alternador no Cockpit; totais gerais intactos). Previdência separada (${fmt(pr.previdencia)}) fora do cômputo, aporte mantido, não é excesso nem fonte.</div>
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
           <div class="space-y-2">
@@ -323,7 +326,7 @@
 
         <div class="rounded-lg border border-gray-800 bg-gray-900/50 px-3 py-2.5 space-y-2">
           <h3 class="text-[11px] font-bold text-white uppercase tracking-wider">Régua do momento</h3>
-          <div class="flex flex-wrap items-center gap-2"><span class="text-gray-400">Por R$ 10.000 de aporte novo:</span> ${chipsDist(regua10k.distribuicao)}</div>
+          <div class="flex flex-wrap items-center gap-2"><span class="text-gray-400">Por R$ 10.000,00 de aporte novo:</span> ${chipsDist(regua10k.distribuicao)}</div>
           <div class="flex flex-wrap items-center gap-2"><span class="text-gray-400">Para o valor informado (${fmt(aporteInformado)}):</span> ${chipsDist(distInformado.distribuicao)}</div>
           <div class="text-[11px] text-gray-400">Projeção pós-aporte: internacional ${pct1(intlPctDepois)}, ações ${pct1(acoesPctDepois)}, estágio <strong class="text-white">${estagioDepois.nome}</strong>${distInformado.estagiosPercorridos.length > 1 ? ` — o aporte cruza portão no caminho (${distInformado.estagiosPercorridos.join(' → ')}) e a régua muda nas tranches seguintes` : ''}. Aporte novo aumenta a base, por isso os percentuais sobem menos que numa migração.</div>
           <div class="text-[11px] text-gray-400">Migração do caixa disponível (${fmt(pr.caixaDisponivel)}, total constante): ${migChips}${mig.sobraLiquidez >= 0.01 ? ` · sobra em liquidez <strong class="text-white">${fmt(mig.sobraLiquidez)}</strong>` : ''}.</div>

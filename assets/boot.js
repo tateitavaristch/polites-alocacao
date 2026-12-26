@@ -1,4 +1,4 @@
-// Polites: dados por fetch de data/*.json (fonte da verdade versionada).
+// POLITES Vivo: dados por fetch de data/*.json (fonte da verdade versionada).
   // Fallback: arquivos data/*_data.js gerados pelos coletores (abrir do disco).
   window.POLITES_MANIFEST = null; window.POLITES_CARTEIRA = null; window.POLITES_MODO_DADOS = 'carregando';
   async function politesFetchJson(url){ const r = await fetch(url + '?t=' + Date.now()); if(!r.ok) throw new Error(url+' '+r.status); return r.json(); }

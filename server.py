@@ -1,4 +1,4 @@
-"""Servidor local do Polites — somente 127.0.0.1 (não expõe na rede)."""
+"""Servidor local do POLITES Vivo — somente 127.0.0.1 (não expõe na rede)."""
 import http.server
 import os
 import socketserver
@@ -8,5 +8,5 @@ PORT = 8089
 handler = http.server.SimpleHTTPRequestHandler
 socketserver.TCPServer.allow_reuse_address = True
 with socketserver.TCPServer(("127.0.0.1", PORT), handler) as httpd:
-    print(f"Polites em http://127.0.0.1:{PORT}")
+    print(f"POLITES Vivo em http://127.0.0.1:{PORT}")
     httpd.serve_forever()

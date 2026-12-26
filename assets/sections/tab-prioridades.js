@@ -1,5 +1,5 @@
 // Seção da aba "prioridades" — regras dinâmicas de aportes e migrações
-// (plano de transição de exemplo). O conteúdo é calculado em
+// (plano de transição, usuário 20/12/2026). O conteúdo é calculado em
 // assets/app-07.js a partir da mesma fonte de verdade do Painel/Cockpit.
 document.write("<div id=\"tab-content-prioridades\" class=\"space-y-5 hidden\">\n"
   + "<section class=\"card-glass rounded-xl p-4 shadow-lg border border-amber-500/30 space-y-3\">\n"

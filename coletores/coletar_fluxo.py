@@ -147,7 +147,7 @@ def coletar():
     }
     gravar_base("fluxo", payload, js_global="FLUXO_SOCIETARIO_DATABASE")
     atualizar_manifest("fluxo", "ok", referencia=ultimo["data"],
-                       detalhe=f"estrangeiro {ultimo['estrangeiro_mi']:+,.0f} mi em {ultimo['data']}; mês {saldo_mes:+,.0f} mi",
+                       detalhe=f"estrangeiro {ultimo['estrangeiro_mi']:+,.2f} mi em {ultimo['data']}; mês {saldo_mes:+,.2f} mi",
                        registros=len(serie))
     atualizar_manifest("societario", "referencia",
                        referencia=societario.get("data_referencia"),
@@ -159,8 +159,8 @@ def coletar():
         "pessoa_fisica_mi": ultimo["pessoa_fisica_mi"],
         "saldo_mes_mi": saldo_mes,
     })
-    print(f"[FLUXO] OK ref {ultimo['data']}: estrangeiro {ultimo['estrangeiro_mi']:+,.1f} mi | "
-          f"semana {saldo_semana:+,.1f} | mês {saldo_mes:+,.1f} | sequência {sequencia} pregões")
+    print(f"[FLUXO] OK ref {ultimo['data']}: estrangeiro {ultimo['estrangeiro_mi']:+,.2f} mi | "
+          f"semana {saldo_semana:+,.2f} | mês {saldo_mes:+,.2f} | sequência {sequencia} pregões")
     return 0
 
 

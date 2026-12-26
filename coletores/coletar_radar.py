@@ -11,7 +11,7 @@ futuras. Duas camadas separadas, nunca misturadas:
    aportes já decididos; NÃO alimenta metas de alocação nem o cenário
    crítico offshore.
 
-- Validação: exige >=15/20 ativos; senão mantém a base anterior e marca
+- Validação: exige >=16/22 ativos; senão mantém a base anterior e marca
   falha no manifesto (nunca sobrescreve base boa com coleta ruim).
 - Cenário crítico (50% exterior): só condições estruturais persistentes
   nos quatro drivers de tendência ao mesmo tempo — nunca um dia ruim.
@@ -27,9 +27,10 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from comum import DATA, agora, atualizar_manifest, gravar_base, registrar_historico
+from cenario_brasil import coletar_cenario_brasil
 from radar_base import SYMBOLS, calcular_correlacao_pearson, classificar_sinal, fetch_yahoo_quote, fmt_pct
 
-MIN_ATIVOS_OK = 15
+MIN_ATIVOS_OK = 16
 
 
 def ler_fluxo_real():
@@ -104,31 +105,31 @@ def coletar():
         fluxo_str = "Fluxo B3: sem coleta real disponível"
     else:
         ref = fluxo["fluxo_macro"]["saldo_dia_d2"]["data_pregao"]
-        fluxo_str = f"Fluxo estrangeiro B3 (mês, ref. {ref}): R$ {fluxo_mes:+,.0f} mi"
+        fluxo_str = f"Fluxo estrangeiro B3 (mês, ref. {ref}): R$ {fluxo_mes:+,.2f} mi"
 
     passos = [
         {"id": "pm1", "phase": "Noite Anterior", "sinal": classificar_sinal(asia_avg),
          "leitura": f"Asia media {fmt_pct(asia_avg)} | VIX {prc('vix')} ({fmt_pct(chg('vix'))})", "auto_checked": ok_count > 0},
         {"id": "pm2", "phase": "Asia", "sinal": classificar_sinal(chg("nikkei")),
-         "leitura": f"Nikkei 225 {prc('nikkei', 0)} ({fmt_pct(chg('nikkei'))}) | Hang Seng {fmt_pct(chg('hangseng'))}", "auto_checked": ativos["nikkei"]["ok"]},
+         "leitura": f"Nikkei 225 {prc('nikkei', 2)} ({fmt_pct(chg('nikkei'))}) | Hang Seng {fmt_pct(chg('hangseng'))}", "auto_checked": ativos["nikkei"]["ok"]},
         {"id": "pm3", "phase": "Cambio", "sinal": classificar_sinal(-chg("dxy")),
-         "leitura": f"DXY {prc('dxy')} ({fmt_pct(chg('dxy'))}) | USD/BRL {prc('usdbrl', 4)} ({fmt_pct(chg('usdbrl'))})", "auto_checked": ativos["dxy"]["ok"] or ativos["usdbrl"]["ok"]},
+         "leitura": f"DXY {prc('dxy')} ({fmt_pct(chg('dxy'))}) | USD/BRL {prc('usdbrl', 2)} ({fmt_pct(chg('usdbrl'))})", "auto_checked": ativos["dxy"]["ok"] or ativos["usdbrl"]["ok"]},
         {"id": "pm4", "phase": "Forex", "sinal": classificar_sinal(chg("eurusd")),
-         "leitura": f"EUR/USD {prc('eurusd', 4)} ({fmt_pct(chg('eurusd'))})", "auto_checked": ativos["eurusd"]["ok"]},
+         "leitura": f"EUR/USD {prc('eurusd', 2)} ({fmt_pct(chg('eurusd'))})", "auto_checked": ativos["eurusd"]["ok"]},
         {"id": "pm5", "phase": "Pre-B3", "sinal": classificar_sinal(eur_usa_avg),
          "leitura": f"DAX {fmt_pct(chg('dax'))} | FTSE {fmt_pct(chg('ftse'))} | S&P500 Fut {fmt_pct(chg('sp500_fut'))}", "auto_checked": ativos["sp500_fut"]["ok"]},
         {"id": "pm6", "phase": "Agenda", "sinal": "NEUTRO" if (ativos["us10y"]["price"] or 0) < 4.5 else "CONTRA-B3",
          "leitura": f"US 10Y {prc('us10y')}% ({fmt_pct(chg('us10y'))}) | {fluxo_str}", "auto_checked": ativos["us10y"]["ok"]},
         {"id": "pm7", "phase": "ADRs", "sinal": classificar_sinal(chg("ewz")),
-         "leitura": f"EWZ ${prc('ewz')} ({fmt_pct(chg('ewz'))}) | IBOV {prc('ibov', 0)}", "auto_checked": ativos["ewz"]["ok"]},
+         "leitura": f"EWZ ${prc('ewz')} ({fmt_pct(chg('ewz'))}) | IBOV {prc('ibov', 2)}", "auto_checked": ativos["ewz"]["ok"]},
         {"id": "pm8", "phase": "Commodities", "sinal": classificar_sinal(comm_signal),
-         "leitura": f"WTI ${prc('wti')} ({fmt_pct(chg('wti'))}) | Ouro ${prc('ouro', 0)} ({fmt_pct(chg('ouro'))}) | Boi {fmt_pct(chg('boi'))} | Trigo {fmt_pct(chg('trigo'))}", "auto_checked": ativos["wti"]["ok"] or ativos["ouro"]["ok"]},
+         "leitura": f"WTI ${prc('wti')} ({fmt_pct(chg('wti'))}) | Ouro ${prc('ouro', 2)} ({fmt_pct(chg('ouro'))}) | Boi {fmt_pct(chg('boi'))} | Trigo {fmt_pct(chg('trigo'))}", "auto_checked": ativos["wti"]["ok"] or ativos["ouro"]["ok"]},
         {"id": "pm9", "phase": "Setores", "sinal": classificar_sinal(corr_em_signal),
          "leitura": f"Correlacoes IBOV: Indon. {fmt_pct(chg('indonesia'))} | Hungria {fmt_pct(chg('hungria'))} | Mexico {fmt_pct(chg('mexico'))}", "auto_checked": ativos["indonesia"]["ok"] or ativos["mexico"]["ok"]},
         {"id": "pm10", "phase": "Projecao", "sinal": classificar_sinal(gap_est),
          "leitura": f"Gap estimado abertura B3: {fmt_pct(gap_est)} (heurística EWZ+S&P+DXY+EUR/USD)", "auto_checked": ok_count >= 5},
         {"id": "pm11", "phase": "NYSE 1a Hora", "sinal": classificar_sinal(chg("dow")),
-         "leitura": f"Dow Jones {prc('dow', 0)} ({fmt_pct(chg('dow'))}) | VIX {prc('vix')}", "auto_checked": ativos["dow"]["ok"]},
+         "leitura": f"Dow Jones {prc('dow', 2)} ({fmt_pct(chg('dow'))}) | VIX {prc('vix')}", "auto_checked": ativos["dow"]["ok"]},
     ]
     pro = sum(1 for p in passos if p["sinal"] == "PRO-B3")
     contra = sum(1 for p in passos if p["sinal"] == "CONTRA-B3")
@@ -155,37 +156,48 @@ def coletar():
         ) else "neutro"
         evidencias["regime"] = (
             f"USD/BRL {ativos['usdbrl']['price']:.2f}; média 63p {t_brl['ma_63']:.2f}, "
-            f"média 126p {t_brl['ma_126']:.2f}, variação 126p {t_brl['variacao_126d_pct']:+.1f}%, "
-            f"percentil 1a {t_brl['percentil_1a']:.0f}")
+            f"média 126p {t_brl['ma_126']:.2f}, variação 126p {t_brl['variacao_126d_pct']:+.2f}%, "
+            f"percentil 1a {t_brl['percentil_1a']:.2f}")
     else:
         driver_regime = "sem_dado"
         evidencias["regime"] = "série USD/BRL insuficiente para tendência"
 
-    # Juros: nível estrutural do US 10Y — média de 63 pregões >= 4,5%.
+    # Juros EUA: nível estrutural do US 10Y — média de 63 pregões >= 4,5%.
+    # Driver SEPARADO dos juros BR (Selic/DI): nunca rotular como Selic.
     t_10y = tend("us10y")
     if t_10y and t_10y.get("ma_63"):
-        driver_juros = "alta" if t_10y["ma_63"] >= 4.5 else "queda"
-        evidencias["juros"] = (
+        driver_juros_eua = "alta" if t_10y["ma_63"] >= 4.5 else "queda"
+        evidencias["juros_eua"] = (
             f"US 10Y {ativos['us10y']['price']:.2f}%; média 63p {t_10y['ma_63']:.2f}%, "
             f"média 126p {t_10y['ma_126']:.2f}%" if t_10y.get("ma_126") else
             f"US 10Y {ativos['us10y']['price']:.2f}%; média 63p {t_10y['ma_63']:.2f}%")
     else:
-        driver_juros = "sem_dado"
-        evidencias["juros"] = "série US 10Y insuficiente para tendência"
+        driver_juros_eua = "sem_dado"
+        evidencias["juros_eua"] = "série US 10Y insuficiente para tendência"
 
-    # Commodities: cesta ouro/WTI/boi/trigo. "Alta" (superciclo) só quando
-    # pelo menos 3 das 4 estão acima da própria média de 126 pregões;
+    # Juros BR + Cenário Brasil vivo (BCB/Focus/Tesouro/Ipeadata).
+    try:
+        cenario_brasil = coletar_cenario_brasil()
+    except Exception as e:
+        cenario_brasil = {"driver_juros_br": "sem_dado", "falhas": [str(e)],
+                          "sintese": "Cenário Brasil sem coleta nesta rodada"}
+    driver_juros_br = cenario_brasil.get("driver_juros_br", "sem_dado")
+    evidencias["juros_br"] = cenario_brasil.get("sintese", "")
+
+    # Commodities: cesta ouro/WTI/Brent/minério/boi/trigo (minério e Brent
+    # são os pesos de Vale/Petrobras no Ibovespa). "Alta" (superciclo) só
+    # quando pelo menos 4 das 6 estão acima da própria média de 126 pregões;
     # caso contrário "baixa" (sem vento de cauda estrutural p/ exportadoras).
-    cesta = ["ouro", "wti", "boi", "trigo"]
+    cesta = ["ouro", "wti", "brent", "minerio", "boi", "trigo"]
     acima, detalhes_comm = 0, []
     for k in cesta:
         t = tend(k)
         if t and t.get("vs_ma_126_pct") is not None:
             acima += t["vs_ma_126_pct"] > 0
-            detalhes_comm.append(f"{k} {t['vs_ma_126_pct']:+.1f}% vs média 126p")
+            detalhes_comm.append(f"{k} {t['vs_ma_126_pct']:+.2f}% vs média 126p")
     if detalhes_comm:
-        driver_commodities = "alta" if acima >= 3 else "baixa"
-        evidencias["commodities"] = f"{acima}/4 acima da média de 126 pregões (" + "; ".join(detalhes_comm) + ")"
+        driver_commodities = "alta" if acima >= 4 else "baixa"
+        evidencias["commodities"] = f"{acima}/{len(detalhes_comm)} acima da média de 126 pregões (" + "; ".join(detalhes_comm) + ")"
     else:
         driver_commodities = "sem_dado"
         evidencias["commodities"] = "séries de commodities insuficientes para tendência"
@@ -200,7 +212,7 @@ def coletar():
         else:
             driver_fluxo = "saida" if fluxo_60 < 0 else "entrada"
         evidencias["fluxo"] = (
-            f"estrangeiro B3: 60 pregões R$ {fluxo_60:+,.0f} mi; 20 pregões R$ {fluxo_20:+,.0f} mi (D+2)")
+            f"estrangeiro B3: 60 pregões R$ {fluxo_60:+,.2f} mi; 20 pregões R$ {fluxo_20:+,.2f} mi (D+2)")
     else:
         driver_fluxo = "sem_dado"
         evidencias["fluxo"] = "fluxo B3 sem janela de 40+ pregões"
@@ -208,8 +220,11 @@ def coletar():
     # Cenário crítico offshore: os quatro drivers de tendência adversos ao
     # mesmo tempo, com persistência reforçada no fluxo (60p <= -R$ 10 bi).
     # Score de abertura/gap (timing) NÃO entra nesta regra.
+    # Definição única (coletor = painel): regime + juros BR + fluxo +
+    # commodities adversos E fluxo 60p <= -R$ 10 bi. Juros EUA afetam
+    # tilt/Cockpit/Greenblatt, mas não são portão do crítico.
     cenario_critico = bool(
-        driver_regime == "pressao_fiscal" and driver_juros == "alta"
+        driver_regime == "pressao_fiscal" and driver_juros_br == "alta"
         and driver_fluxo == "saida" and driver_commodities == "alta"
         and fluxo_60 is not None and fluxo_60 <= -10000
     )
@@ -249,25 +264,28 @@ def coletar():
     payload = {
         "timestamp": now.isoformat(timespec="seconds"),
         "timestamp_legivel": now.strftime("%d/%m/%Y %H:%M:%S"),
-        "agente": "Polites Radar Intermercados (vivo)",
+        "agente": "POLITES Radar Intermercados (vivo)",
         "fonte": "Yahoo Finance v8 (não oficial; pode falhar — ver manifesto)",
         "ativos_ok": ok_count, "ativos_total": len(SYMBOLS),
         "score_abertura_b3": score, "vies_pregao": vies, "gap_estimado_pct": gap_est,
         "pro_count": pro, "contra_count": contra, "neutro_count": len(passos) - pro - contra,
         "drivers_detectados": {
             "base": "tendencia_de_fundo",
-            "regime": driver_regime, "juros": driver_juros, "fluxo": driver_fluxo,
+            "regime": driver_regime, "juros_br": driver_juros_br,
+            "juros_eua": driver_juros_eua, "juros": driver_juros_br,
+            "fluxo": driver_fluxo, "fluxo_60_milhoes": fluxo_60,
             "commodities": driver_commodities,
             "cenario_critico_50_offshore": cenario_critico,
             "meta_offshore_pct": 50 if cenario_critico else 15,
             "evidencias": evidencias,
             "natureza": "tendência de fundo (3-6 meses) para alocação; heurística declarada, sem calibração estatística; não é recomendação",
             "regras": {
-                "regime": "pressao_fiscal se média 63p USD/BRL >= 5,40, preço acima da média 126p e alta >= 5% em 126p",
-                "juros": "alta se média 63p do US 10Y >= 4,5%",
-                "commodities": "alta se >= 3 de ouro/WTI/boi/trigo acima da própria média de 126 pregões",
+                "regime": "pressao_fiscal se média 63p USD/BRL >= 5,40, preço acima da média 126p e alta >= 5,00% em 126p",
+                "juros_br": cenario_brasil.get("regra_driver_juros_br", "Selic/Focus >= 10%"),
+                "juros_eua": "alta se média 63p do US 10Y >= 4,50% (driver separado; nunca é Selic)",
+                "commodities": "alta se >= 4 de ouro/WTI/Brent/minério/boi/trigo acima da própria média de 126 pregões",
                 "fluxo": "saida/entrada pelo saldo estrangeiro de 60 pregões confirmado pelos últimos 20 (D+2)",
-                "cenario_critico": "quatro drivers adversos + fluxo 60p <= -R$ 10 bi; timing não entra",
+                "cenario_critico": "regime pressão fiscal + juros BR alta + fluxo saída + commodities alta + fluxo 60p <= -R$ 10,00 bi (definição única coletor=painel); timing e juros EUA não são portão",
             },
         },
         "momento_entrada": {
@@ -281,19 +299,21 @@ def coletar():
             "ibov_price": ativos["ibov"]["price"], "ibov_change_pct": ativos["ibov"]["change_pct"],
         },
         "correlacoes_ibov": correlacoes, "ativos": ativos, "passos_pre_pregao": passos,
+        "cenario_brasil": cenario_brasil,
     }
     gravar_base("radar", payload, js_global="window.POLITES_RADAR_INTERMERCADOS")
     atualizar_manifest("radar", "ok", referencia=now.strftime("%Y-%m-%d"),
-                       detalhe=f"{ok_count}/{len(SYMBOLS)} ativos; tendência {driver_regime}/{driver_juros}/{driver_fluxo}/{driver_commodities}; cenário crítico {'ATIVO' if cenario_critico else 'inativo'}; timing score {score:+d}",
+                       detalhe=f"{ok_count}/{len(SYMBOLS)} ativos; tendência {driver_regime}/BR:{driver_juros_br}/EUA:{driver_juros_eua}/{driver_fluxo}/{driver_commodities}; cenário crítico {'ATIVO' if cenario_critico else 'inativo'}; timing score {score:+d}",
                        registros=ok_count)
     registrar_historico("radar", now.strftime("%Y-%m-%d"), {
         "score_abertura_b3": score, "vies": vies, "gap_estimado_pct": gap_est,
         "ibov": ativos["ibov"]["price"], "usdbrl": ativos["usdbrl"]["price"], "us10y": ativos["us10y"]["price"],
         "vix": ativos["vix"]["price"], "cenario_critico": cenario_critico,
-        "drivers_tendencia": {"regime": driver_regime, "juros": driver_juros,
+        "drivers_tendencia": {"regime": driver_regime, "juros_br": driver_juros_br,
+                              "juros_eua": driver_juros_eua,
                               "fluxo": driver_fluxo, "commodities": driver_commodities},
     })
-    print(f"[RADAR] OK {ok_count}/{len(SYMBOLS)} | tendência: regime={driver_regime} juros={driver_juros} "
+    print(f"[RADAR] OK {ok_count}/{len(SYMBOLS)} | tendência: regime={driver_regime} jurosBR={driver_juros_br} jurosEUA={driver_juros_eua} "
           f"fluxo={driver_fluxo} commodities={driver_commodities} | crítico={cenario_critico} | "
           f"timing: score {score:+d} ({vies}), gap {fmt_pct(gap_est)}")
     return 0

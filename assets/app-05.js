@@ -13,7 +13,7 @@
       { id: 'pm5', phase: 'Pré-B3', text: 'Verificar desempenho das bolsas que abrem antes da B3 (Europa e Futuros EUA)' },
       { id: 'pm6', phase: 'Agenda', text: 'Verificar calendário de notícias durante o pregão da B3 e nos EUA (COPOM, Fed, CPI, Payroll)' },
       { id: 'pm7', phase: 'ADRs', text: 'Verificar desempenho das ações brasileiras em Tóquio, Londres e Nova York (DJBrazil / EWZ)' },
-      { id: 'pm8', phase: 'Commodities', text: 'Analisar preços das commodities (50% da B3: Petróleo/Gás, Mineração, Boi, Trigo)' },
+      { id: 'pm8', phase: 'Commodities', text: 'Analisar preços das commodities (50,00% da B3: Petróleo/Gás, Mineração, Boi, Trigo)' },
       { id: 'pm9', phase: 'Setores', text: 'Complementar análises com outros setores (Financeiro, Utilities, TI, Consumo)' },
       { id: 'pm10', phase: 'Projeção', text: 'Estimar variação média das bolsas, gaps de abertura e leilões pré-pregão' },
       { id: 'pm11', phase: 'NYSE 1ª Hora', text: 'Verificar desempenho do Dow Jones na PRIMEIRA HORA de abertura da NYSE' }
@@ -29,7 +29,7 @@
           { id: 'v_falacia_jogador', nome: 'Falácia do jogador', desc: 'Achar que um ativo "tem que subir" só porque caiu vários pregões seguidos.' },
           { id: 'v_confirmacao', nome: 'Confirmação', desc: 'Buscar apenas notícias e relatórios que confirmam a tese já adotada, ignorando riscos.' },
           { id: 'v_empatia', nome: 'Lacunas de empatia', desc: 'Subestimar o quanto o pânico ou a euforia futura alterarão sua reação real sob estresse.' },
-          { id: 'v_autoconfianca', nome: 'Excesso de autoconfiança', desc: 'Operar acima do limite de 1%/10% acreditando prever o mercado com certeza.' },
+          { id: 'v_autoconfianca', nome: 'Excesso de autoconfiança', desc: 'Operar acima do limite de 1,00%/10,00% acreditando prever o mercado com certeza.' },
           { id: 'v_enquadramento', nome: 'Efeito do enquadramento', desc: 'Decidir diferente conforme a forma como o dado é apresentado (R$ vs %, ganho vs risco).' }
         ]
       },
@@ -210,7 +210,7 @@
       const sumBadge = document.getElementById('ibov-corr-summary-badge');
 
       if (resumo && ibovBadge) {
-        const p = resumo.ibov_price != null ? Math.round(resumo.ibov_price).toLocaleString('pt-BR') : '--';
+        const p = resumo.ibov_price != null ? Number(resumo.ibov_price).toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2}) : '--';
         const c = Number(resumo.ibov_change_pct) || 0;
         ibovBadge.innerText = `IBOV ${p} pts (${c >= 0 ? '+' : ''}${c.toFixed(2).replace('.', ',')}%)`;
         ibovBadge.className = `text-[10px] font-mono font-bold px-2 py-0.5 rounded border ${c >= 0 ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' : 'bg-red-500/15 text-red-300 border-red-500/30'}`;
@@ -230,7 +230,7 @@
       }
 
       grid.innerHTML = lista.map(item => {
-        const dec = item.key === 'eurusd' ? 4 : (item.price != null && item.price > 500 ? 0 : 2);
+        const dec = 2;
         const priceStr = item.price != null ? Number(item.price).toLocaleString('pt-BR', { minimumFractionDigits: dec, maximumFractionDigits: dec }) : 'N/D';
         const chg = Number(item.change_pct) || 0;
         const chgCls = chg >= 0 ? 'text-emerald-400' : 'text-crimson';
@@ -285,7 +285,7 @@
         if (typeof onDone === 'function') onDone();
         if (notificar && window.POLITES_RADAR_INTERMERCADOS) {
           const r = window.POLITES_RADAR_INTERMERCADOS;
-          alert(`Radar Intermercados sincronizado!\n\nColeta: ${r.timestamp_legivel}\nTendência de fundo (alocação): regime ${r.drivers_detectados?.regime}, juros ${r.drivers_detectados?.juros}, fluxo ${r.drivers_detectados?.fluxo}, commodities ${r.drivers_detectados?.commodities}\nCenário Crítico estrutural (50% Exterior): ${r.drivers_detectados?.cenario_critico_50_offshore ? 'ATIVADO — conferir evidências antes de agir' : 'inativo'}\nMomento de entrada (timing, sem efeito na alocação): score ${r.score_abertura_b3 >= 0 ? '+' : ''}${r.score_abertura_b3}, gap ${r.gap_estimado_pct >= 0 ? '+' : ''}${r.gap_estimado_pct}%`);
+          alert(`Radar Intermercados sincronizado!\n\nColeta: ${r.timestamp_legivel}\nTendência de fundo (alocação): regime ${r.drivers_detectados?.regime}, juros ${r.drivers_detectados?.juros}, fluxo ${r.drivers_detectados?.fluxo}, commodities ${r.drivers_detectados?.commodities}\nCenário Crítico estrutural (50,00% Exterior): ${r.drivers_detectados?.cenario_critico_50_offshore ? 'ATIVADO — conferir evidências antes de agir' : 'inativo'}\nMomento de entrada (timing, sem efeito na alocação): score ${r.score_abertura_b3 >= 0 ? '+' : ''}${r.score_abertura_b3}, gap ${r.gap_estimado_pct >= 0 ? '+' : ''}${Number(r.gap_estimado_pct).toFixed(2)}%`);
         }
       };
       s.onerror = () => {
@@ -320,18 +320,18 @@
           chgEl.className = c <= 0 ? 'text-emerald-400' : 'text-crimson';
         }
       }
-      if (a.eurusd && a.eurusd.ok) setTxt('ms-eurusd', fmtP(a.eurusd.price, 4));
+      if (a.eurusd && a.eurusd.ok) setTxt('ms-eurusd', fmtP(a.eurusd.price, 2));
       if (a.dxy && a.dxy.ok) setTxt('ms-dxy', fmtP(a.dxy.price, 2));
       if (a.us10y && a.us10y.ok) setTxt('ms-us10y', `${fmtP(a.us10y.price, 2)}%`);
-      if (a.ouro && a.ouro.ok) setTxt('ms-ouro', `$${Math.round(a.ouro.price).toLocaleString('pt-BR')}`);
-      if (a.wti && a.wti.ok) setTxt('ms-wti', `$${fmtP(a.wti.price, 1)}`);
+      if (a.ouro && a.ouro.ok) setTxt('ms-ouro', `$${Number(a.ouro.price).toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`);
+      if (a.wti && a.wti.ok) setTxt('ms-wti', `$${fmtP(a.wti.price, 2)}`);
 
       const fluxoData = (typeof getFluxoSocietarioData === 'function') ? getFluxoSocietarioData() : null;
       if (fluxoData && fluxoData.kpis_fluxo && fluxoData.kpis_fluxo.saldo_ultimo_dia_mi != null) {
         const sDia = Number(fluxoData.kpis_fluxo.saldo_ultimo_dia_mi);
         const fEl = document.getElementById('ms-fluxob3');
         if (fEl) {
-          fEl.innerText = `${sDia >= 0 ? '+' : '-'}R$ ${Math.abs(sDia).toFixed(0)}mi`;
+          fEl.innerText = `${sDia >= 0 ? '+' : '-'}R$ ${Math.abs(sDia).toFixed(2)}mi`;
           fEl.className = sDia >= 0 ? 'text-emerald-400' : 'text-crimson';
         }
       }
@@ -356,9 +356,9 @@
         const tendEl = document.getElementById('tendencia-fundo-resumo');
         if (tendEl) {
           tendEl.innerHTML =
-            `Regime: <strong>${d.regime}</strong> · Juros: <strong>${d.juros}</strong> · Fluxo: <strong>${d.fluxo}</strong> · Commodities: <strong>${d.commodities}</strong>` +
-            `<br><span class="text-gray-400">${ev.regime || ''}<br>${ev.juros || ''}<br>${ev.fluxo || ''}<br>${ev.commodities || ''}</span>` +
-            `<br>Cenário crítico estrutural: <strong>${d.cenario_critico_50_offshore ? 'ATIVO (50% exterior)' : 'inativo'}</strong>`;
+            `Regime: <strong>${d.regime}</strong> · Juros BR: <strong>${d.juros_br || d.juros}</strong> · Juros EUA: <strong>${d.juros_eua || 'sem_dado'}</strong> · Fluxo: <strong>${d.fluxo}</strong> · Commodities: <strong>${d.commodities}</strong>` +
+            `<br><span class="text-gray-400">${ev.regime || ''}<br>${ev.juros_br || ''}<br>${ev.juros_eua || ev.juros || ''}<br>${ev.fluxo || ''}<br>${ev.commodities || ''}</span>` +
+            `<br>Cenário crítico estrutural: <strong>${d.cenario_critico_50_offshore ? 'ATIVO (50,00% exterior)' : 'inativo'}</strong>`;
         }
         const momEl = document.getElementById('momento-entrada-resumo');
         if (momEl) {
@@ -369,18 +369,22 @@
             `<br><span class="text-gray-400">Coleta ${radar.timestamp_legivel || '--'} · correlações de 30 pregões na aba Radar Global.</span>`;
         }
       }
-      if (aplicarDrivers && radar.drivers_detectados) {
+      if (typeof politesRenderCenarioBrasil === 'function') politesRenderCenarioBrasil();
+      // Ajuste manual salvo vence o auto-feed até usuário religá-lo.
+      const manualVigente = typeof politesDriversManuaisSalvos === 'function' && !!politesDriversManuaisSalvos()?.manual;
+      if (aplicarDrivers && !manualVigente && radar.drivers_detectados) {
         const d = radar.drivers_detectados;
         const regimeSel = d.regime === 'pressao_fiscal' ? 'socialista' : (d.regime === 'neutro' ? 'promercado' : null);
-        const setSel = (id, val) => { const el = document.getElementById(id); if (el && val && val !== 'sem_dado') el.value = val; };
-        setSel('painel-macro-regime', regimeSel);
-        setSel('painel-macro-juros', d.juros);
-        setSel('painel-macro-fluxo', d.fluxo);
-        setSel('painel-macro-commodities', d.commodities);
-        setSel('macro-regime', regimeSel);
-        setSel('macro-juros', d.juros);
-        setSel('macro-fluxo', d.fluxo);
-        setSel('macro-commodities', d.commodities);
+        window.__politesAplicandoAutoFeed = true;
+        try {
+          politesAplicarDriversNaTela({
+            regime: regimeSel,
+            jurosBr: (d.juros_br || d.juros) !== 'sem_dado' ? (d.juros_br || d.juros) : undefined,
+            jurosEua: d.juros_eua !== 'sem_dado' ? d.juros_eua : undefined,
+            fluxo: d.fluxo !== 'sem_dado' ? d.fluxo : undefined,
+            commodities: d.commodities !== 'sem_dado' ? d.commodities : undefined
+          });
+        } finally { window.__politesAplicandoAutoFeed = false; }
 
         if (typeof propagarBalanceamentoParaTodasAbas === 'function') {
           propagarBalanceamentoParaTodasAbas(true);
@@ -424,19 +428,19 @@
       if (strip) {
         strip.innerHTML = `
           <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <span class="text-rose-400 font-bold">Limites Risco Ações (R$ ${capAcoes.toLocaleString('pt-BR', {maximumFractionDigits: 0})}):</span>
-            <span>1% Op: <strong class="text-white">R$ ${riskOpAcoes.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</strong></span>
+            <span class="text-rose-400 font-bold">Limites Risco Ações (R$ ${capAcoes.toLocaleString('pt-BR', {maximumFractionDigits: 2})}):</span>
+            <span>1,00% Op: <strong class="text-white">R$ ${riskOpAcoes.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</strong></span>
             <span>•</span>
-            <span>2% Dia: <strong class="text-amber-300">R$ ${riskDayAcoes.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</strong></span>
+            <span>2,00% Dia: <strong class="text-amber-300">R$ ${riskDayAcoes.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</strong></span>
             <span>•</span>
-            <span>6% Cart.: <strong class="text-rose-300">R$ ${riskPortAcoes.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</strong></span>
+            <span>6,00% Cart.: <strong class="text-rose-300">R$ ${riskPortAcoes.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</strong></span>
             <span>•</span>
             <span>R:R <strong class="text-emerald-400">&ge; 3:1</strong></span>
           </div>
           <div>
             ${overLimit.length > 0
-              ? `<span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[10px]">⚠️ ${overLimit.length} ativo(s) &gt; 10% teto (Exposição Máx.: R$ ${maxExpAcoes.toLocaleString('pt-BR', {maximumFractionDigits: 0})})</span>`
-              : `<span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[10px]">✓ Exposição &le; 10% por ativo respeitada</span>`
+              ? `<span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[10px]">⚠️ ${overLimit.length} ativo(s) &gt; 10,00% teto (Exposição Máx.: R$ ${maxExpAcoes.toLocaleString('pt-BR', {maximumFractionDigits: 2})})</span>`
+              : `<span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[10px]">✓ Exposição &le; 10,00% por ativo respeitada</span>`
             }
           </div>
         `;
@@ -482,7 +486,7 @@
       const qtyByRisk = Math.floor(maxRiskMoney / riskPerShare);
       const qtyByExp = Math.floor(maxExpMoney / entry);
       const finalQty = Math.min(qtyByRisk, qtyByExp);
-      const bindingRule = qtyByExp < qtyByRisk ? 'Teto de 10% de Exposição' : 'Limite de 1% de Risco';
+      const bindingRule = qtyByExp < qtyByRisk ? 'Teto de 10,00% de Exposição' : 'Limite de 1,00% de Risco';
 
       const posValue = finalQty * entry;
       const posPct = (posValue / cap) * 100;
@@ -503,9 +507,9 @@
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 text-[11px]">
           <div><span class="text-gray-400 block text-[10px]">Relação Lucro x Perda:</span><strong class="${rrOk ? 'text-emerald-400' : 'text-crimson'}">${rrRatio.toFixed(2)}x ${rrOk ? '(OK ≥ 3x)' : '(Mín. 3,0x!)'}</strong></div>
-          <div><span class="text-gray-400 block text-[10px]">Exposição Financeira:</span><strong class="text-blue-300">R$ ${posValue.toLocaleString('pt-BR', {minimumFractionDigits: 2})} (${posPct.toFixed(1)}%)</strong></div>
-          <div><span class="text-gray-400 block text-[10px]">Perda Máxima (Stop):</span><strong class="text-rose-400">-R$ ${realRiskMoney.toLocaleString('pt-BR', {minimumFractionDigits: 2})} (${realRiskPct.toFixed(2)}%)</strong></div>
-          <div><span class="text-gray-400 block text-[10px]">Ganho Projetado (Alvo):</span><strong class="text-emerald-400">+R$ ${potentialGainMoney.toLocaleString('pt-BR', {minimumFractionDigits: 2})}</strong></div>
+          <div><span class="text-gray-400 block text-[10px]">Exposição Financeira:</span><strong class="text-blue-300">R$ ${posValue.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2})} (${posPct.toFixed(2)}%)</strong></div>
+          <div><span class="text-gray-400 block text-[10px]">Perda Máxima (Stop):</span><strong class="text-rose-400">-R$ ${realRiskMoney.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2})} (${realRiskPct.toFixed(2)}%)</strong></div>
+          <div><span class="text-gray-400 block text-[10px]">Ganho Projetado (Alvo):</span><strong class="text-emerald-400">+R$ ${potentialGainMoney.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</strong></div>
         </div>
         <div class="text-[10px] text-gray-400 pt-1">
           Restrição ativa: <strong class="text-gray-200">${bindingRule}</strong> ${!trendOk ? ' • <strong class="text-crimson">ALERTA: Operação CONTRA a tendência proibida pela regra!</strong>' : ''}
@@ -527,14 +531,14 @@
       if (over.length === 0) {
         container.innerHTML = `
           <div class="p-2.5 rounded bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 font-semibold">
-            ✓ Todos os ${portfolio.length} ativos do Cockpit estão enquadrados dentro da exposição máxima de 10% (≤ R$ ${maxExp.toLocaleString('pt-BR', {maximumFractionDigits: 0})}/ativo).
+            ✓ Todos os ${portfolio.length} ativos do Cockpit estão enquadrados dentro da exposição máxima de 10,00% (≤ R$ ${maxExp.toLocaleString('pt-BR', {maximumFractionDigits: 2})}/ativo).
           </div>
         `;
       } else {
-        const badges = over.map(it => `<span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 font-mono">${it.asset.ticker}: ${it.weight.toFixed(1)}%</span>`).join(' ');
+        const badges = over.map(it => `<span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 font-mono">${it.asset.ticker}: ${it.weight.toFixed(2)}%</span>`).join(' ');
         container.innerHTML = `
           <div class="p-2.5 rounded bg-amber-500/10 border border-amber-500/30 text-amber-200">
-            <strong>⚠️ Atenção (${portfolio.length} papéis ativos):</strong> ${over.length} ativo(s) excedem o limite rígido de 10% por posição:
+            <strong>⚠️ Atenção (${portfolio.length} papéis ativos):</strong> ${over.length} ativo(s) excedem o limite rígido de 10,00% por posição:
           </div>
           <div class="flex flex-wrap gap-1.5 pt-1">${badges}</div>
         `;
@@ -603,7 +607,7 @@
         ativo,
         acao,
         vies,
-        invalidacao: 'Monitoramento contínuo de múltiplos e risco 1%/6%',
+        invalidacao: 'Monitoramento contínuo de múltiplos e risco 1,00%/6,00%',
         justificativa,
         status: 'VALIDADA_EXECUTADA'
       });
@@ -741,7 +745,7 @@
         container.appendChild(col);
       });
 
-      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+      const pct = total > 0 ? ((done / total) * 100).toFixed(2) : '0.00';
       const badge = document.getElementById('badge-biases-score');
       if (badge) {
         badge.innerText = `Blindagem Cognitiva: ${pct}% (${done}/${total})`;
@@ -761,7 +765,7 @@
         const opt = document.createElement('option');
         opt.value = t;
         opt.text = `${t} — ${a.name} (${a.sector})`;
-        if (t === 'ALFA3') opt.selected = true;
+        if (t === 'VALE3') opt.selected = true;
         grpCockpit.appendChild(opt);
         added.add(t);
       });
@@ -788,7 +792,7 @@
       const container = document.getElementById('grid-7pilares-container');
       if (!sel || !container) return;
 
-      const ticker = sel.value || 'ALFA3';
+      const ticker = sel.value || 'VALE3';
       let a = ASSETS_DB[ticker];
       if (!a && typeof FUNDAMENTUS_DATABASE !== 'undefined') {
         const fs = FUNDAMENTUS_DATABASE.find(x => x.ticker === ticker);
@@ -827,8 +831,8 @@
         },
         {
           num: '3', titulo: 'Resultados & Rentabilidades', cor: 'border-emerald-500/30 text-emerald-300',
-          metrica: `ROIC: ${a.roic.toFixed(1)}% | ROE: ${a.roe.toFixed(1)}%`,
-          detalhe: `Mrg. EBIT: ${a.mrgebit.toFixed(1)}% • Mrg. Líq: ${a.mrgliq.toFixed(1)}% • Cresc. 5a: ${a.cresc5a.toFixed(1)}% a.a.`
+          metrica: `ROIC: ${a.roic.toFixed(2)}% | ROE: ${a.roe.toFixed(2)}%`,
+          detalhe: `Mrg. EBIT: ${a.mrgebit.toFixed(2)}% • Mrg. Líq: ${a.mrgliq.toFixed(2)}% • Cresc. 5a: ${a.cresc5a.toFixed(2)}% a.a.`
         },
         {
           num: '4', titulo: 'Capital de Giro', cor: 'border-amber-500/30 text-amber-300',
@@ -842,15 +846,15 @@
         },
         {
           num: '6', titulo: 'Múltiplos de Mercado', cor: 'border-purple-500/30 text-purple-300',
-          metrica: `P/L: ${a.pl.toFixed(1)}x | EV/EBIT: ${a.evebit.toFixed(1)}x`,
-          detalhe: `EV/EBITDA: ${(a.evebitda || 0).toFixed(1)}x • PSR: ${(a.psr || 0).toFixed(2)}x • P/EBIT: ${(a.pebit || 0).toFixed(1)}x`
+          metrica: `P/L: ${a.pl.toFixed(2)}x | EV/EBIT: ${a.evebit.toFixed(2)}x`,
+          detalhe: `EV/EBITDA: ${(a.evebitda || 0).toFixed(2)}x • PSR: ${(a.psr || 0).toFixed(2)}x • P/EBIT: ${(a.pebit || 0).toFixed(2)}x`
         },
         {
           num: '7', titulo: 'Valuation (Dividendos & Fluxo de Caixa)', cor: 'border-emerald-400/40 text-emerald-400',
-          metrica: `DY: ${a.dy.toFixed(2)}% a.a. | EY (DFC Proxy): ${earningsYield.toFixed(1)}%`,
+          metrica: `DY: ${a.dy.toFixed(2)}% a.a. | EY (DFC Proxy): ${earningsYield.toFixed(2)}%`,
           detalhe: bazinPrice > 0
-            ? `Preço-Teto Bazin (6%): R$ ${bazinPrice.toFixed(2)} (${bazinMargin >= 0 ? '+' : ''}${bazinMargin.toFixed(1)}% vs R$ ${a.price.toFixed(2)}).`
-            : `Ativo de acumulação/crescimento (DY 0% — avaliar via Fluxo de Caixa Descontado e ROIC).`
+            ? `Preço-Teto Bazin (6,00%): R$ ${bazinPrice.toFixed(2)} (${bazinMargin >= 0 ? '+' : ''}${bazinMargin.toFixed(2)}% vs R$ ${a.price.toFixed(2)}).`
+            : `Ativo de acumulação/crescimento (DY 0,00% — avaliar via Fluxo de Caixa Descontado e ROIC).`
         }
       ];
 
@@ -875,17 +879,16 @@
     let chartMacroCompare = null;
     window.__isPropagatingMacro = false;
 
-    // Perímetro (decisão do usuário, 20/12/2026): a previdência complementar da previdência separada
-    // (previdência complementar) fica fora do cômputo gerenciável, em linha separada de acompanhamento
+    // Perímetro (decisão de ): a previdência complementar separada fica fora do cômputo gerenciável, em linha separada de acompanhamento
     // e com aporte mantido. As metas abaixo são a alocação-alvo renormalizada sem ela.
     const MACRO_ALLOC_BUCKETS = [
-      { id: 'disp_poup_di', nome: 'Liquidez DI / Tesouro Selic', curto: 'Liquidez', sub: 'Poupança em migração + caixa disponível; reserva D+0/D+1', metaPct: 18.8, faixa: '18,8%', cor: '#06B6D4', grupo: 'liquidez' },
-      { id: 'fundos_rf', nome: 'Renda Fixa Pós/IPCA', curto: 'RF Pós/IPCA', sub: 'Fundos pós-fixados + resíduo de RF; novos aportes preferem título direto/LCA', metaPct: 25, faixa: '25%', cor: '#3B82F6', grupo: 'rf_fii' },
-      { id: 'rv_multi_etf', nome: 'Internacional (ETF)', curto: 'Internacional', sub: 'ETF global / jurisdições seguras (Irlanda / UCITS)', metaPct: 22.5, faixa: '22,5%', cor: '#8B5CF6', grupo: 'risco', linkAba: 'wdo', linkLabel: 'ETFs Irlanda →' },
-      { id: 'cambial_ouro', nome: 'Cambial / Ouro', curto: 'Cambial/Ouro', sub: 'Proteção cambial e reserva de valor', metaPct: 6.2, faixa: '6,2%', cor: '#F59E0B', grupo: 'risco', linkAba: 'wdo', linkLabel: 'Ouro/Dólar →' },
-      { id: 'acoes', nome: 'Ações BR', curto: 'Ações BR', sub: 'Carteira direta B3 / ETF de índice amplo', metaPct: 10, faixa: '10%', cor: '#10B981', grupo: 'risco', linkAba: 'alocacao', linkLabel: 'Cockpit →' },
-      { id: 'fii_debentures', nome: 'FIIs', curto: 'FIIs', sub: 'Fundos imobiliários feeder isentos; ajuste por diluição', metaPct: 15, faixa: '15%', cor: '#6366F1', grupo: 'rf_fii' },
-      { id: 'alternativo_btc', nome: 'Alternativo / BTC', curto: 'BTC', sub: 'Alternativo, teto de 2,5% da carteira gerenciável', metaPct: 2.5, faixa: '2,5%', cor: '#F97316', grupo: 'risco' }
+      { id: 'disp_poup_di', nome: 'Liquidez DI / Tesouro Selic', curto: 'Liquidez', sub: 'Poupança em migração + caixa disponível; reserva D+0/D+1', metaPct: 18.8, faixa: '18,80%', cor: '#06B6D4', grupo: 'liquidez' },
+      { id: 'fundos_rf', nome: 'Renda Fixa Pós/IPCA', curto: 'RF Pós/IPCA', sub: 'Fundos pós-fixados + resíduo de RF; novos aportes preferem título direto/LCA', metaPct: 25, faixa: '25,00%', cor: '#3B82F6', grupo: 'rf_fii' },
+      { id: 'rv_multi_etf', nome: 'Internacional (ETF)', curto: 'Internacional', sub: 'ETF global / jurisdições seguras (Irlanda / UCITS)', metaPct: 22.5, faixa: '22,50%', cor: '#8B5CF6', grupo: 'risco', linkAba: 'wdo', linkLabel: 'ETFs Irlanda →' },
+      { id: 'cambial_ouro', nome: 'Cambial / Ouro', curto: 'Cambial/Ouro', sub: 'Proteção cambial e reserva de valor', metaPct: 6.2, faixa: '6,20%', cor: '#F59E0B', grupo: 'risco', linkAba: 'wdo', linkLabel: 'IGLN/Dólar →' },
+      { id: 'acoes', nome: 'Ações BR', curto: 'Ações BR', sub: 'Carteira direta B3 / ETF de índice amplo', metaPct: 10, faixa: '10,00%', cor: '#10B981', grupo: 'risco', linkAba: 'alocacao', linkLabel: 'Cockpit →' },
+      { id: 'fii_debentures', nome: 'FIIs', curto: 'FIIs', sub: 'Fundos imobiliários feeder isentos; ajuste por diluição', metaPct: 15, faixa: '15,00%', cor: '#6366F1', grupo: 'rf_fii' },
+      { id: 'alternativo_btc', nome: 'Alternativo / BTC', curto: 'BTC', sub: 'Alternativo, teto de 2,50% da carteira gerenciável', metaPct: 2.5, faixa: '2,50%', cor: '#F97316', grupo: 'risco' }
     ];
 
     function getDefaultSaldosExemplo() {
@@ -929,7 +932,7 @@
           if (itens[id]) itens[id].push({ id: 'REG_' + (pos.ticker || pos.nome), ativo: pos.nome || pos.ticker, instituicao: pos.corretora || '', valor: Number(pos.valor_atual) || 0, registrado: true });
         });
         if (Number(c.caixa_disponivel) > 0) {
-          itens.disp_poup_di.push({ id: 'REG_CAIXA', ativo: 'Caixa disponível (exemplo)', instituicao: 'Conta de exemplo', valor: Number(c.caixa_disponivel), registrado: true });
+          itens.disp_poup_di.push({ id: 'REG_CAIXA', ativo: 'Caixa disponível (aplicação automática XP + conta BMG)', instituicao: 'XP/BMG', valor: Number(c.caixa_disponivel), registrado: true });
         }
       }
       MACRO_ALLOC_BUCKETS.forEach(b => { if (!itens[b.id].length) itens[b.id] = [criarItemCategoriaVazio()]; });
@@ -948,7 +951,7 @@
     // contador paralelo é mantido. Aporte externo aumenta total e posição;
     // aporte via caixa transfere Liquidez -> Ações. Nos dois casos atual
     // sobe, falta cai e o percentual da meta avança na mesma propagação.
-    // A subcarteira separada é marcada por flag na posição: o alternador dentro/fora muda
+    // subcarteira separada é a subcarteira separada (objetivo distinto): o alternador dentro/fora muda
     // só a posição COMPUTADA no Cockpit; posição geral e totais não mudam.
     // =====================================================================
     function politesRound2(v) { return parseFloat((Number(v) || 0).toFixed(2)); }
@@ -969,7 +972,7 @@
           if (p.fora_do_computo_gerenciavel || p.categoria_polites === 'previdencia') return;
           if (p.categoria_polites !== 'acoes') return;
           const v = Number(p.valor_atual) || 0;
-          const filho = !!p.carteira_separada;
+          const filho = !!(p.carteira_separada || p.carteira_separada || p.ticker === 'subcarteira separada');
           geral += v;
           if (filho) subcarteira += v;
           posicoes.push({
@@ -978,7 +981,7 @@
             precoMedio: p.preco_medio != null ? Number(p.preco_medio) : null,
             precoRef: p.quantidade ? v / Number(p.quantidade) : 0,
             valor: politesRound2(v), custodia: p.corretora || '',
-            carteiraSeparada: filho
+            carteiraFilho: filho
           });
         });
       } else {
@@ -1012,7 +1015,7 @@
           efeitoCaixa = -(qty * price + fees);
         } else return;
         delta += efeitoPosicao;
-        if (tx.carteirasubcarteira) deltaSeparada += efeitoPosicao;
+        if (tx.carteiraSeparada) deltaSeparada += efeitoPosicao;
         if (viaCaixa) deducaoCaixa -= efeitoCaixa;
       });
       return { deltaPosicao: politesRound2(delta), deltaSeparada: politesRound2(deltaSeparada), deducaoCaixa: politesRound2(deducaoCaixa) };
@@ -1032,7 +1035,7 @@
       return {
         baseGeral: base.geral, baseSeparada: base.subcarteira,
         aportes, aportesTotal: politesRound2(aportesTotal), aportesSeparada: politesRound2(aportesSeparada),
-        custodiaDelta: custodia.deltaPosicao, custodiaSeparadaDelta: custodia.deltaSeparada,
+        custodiaDelta: custodia.deltaPosicao, custodiaSubcarteiraDelta: custodia.deltaSeparada,
         ajusteManual: politesRound2(ajusteManual),
         deducaoCaixa: politesRound2(aportesCaixa + custodia.deducaoCaixa),
         posicaoGeral, posicaoSeparada, subcarteiraDentro,
@@ -1054,12 +1057,12 @@
       const dinamicoAcoes = politesRound2(comp.aportesTotal + comp.custodiaDelta + comp.ajusteManual);
       const listaAcoes = (data.itens.acoes || []).filter(it => it.id !== 'REG_APORTES_ACOES');
       if (Math.abs(dinamicoAcoes) >= 0.01) {
-        listaAcoes.push({ id: 'REG_APORTES_ACOES', ativo: 'Aportes/ajustes em ações registrados no painel', instituicao: 'Painel Polites', valor: dinamicoAcoes, registrado: true, derivado: true });
+        listaAcoes.push({ id: 'REG_APORTES_ACOES', ativo: 'Aportes/ajustes em ações registrados no painel', instituicao: 'Painel POLITES', valor: dinamicoAcoes, registrado: true, derivado: true });
       }
       data.itens.acoes = listaAcoes.length ? listaAcoes : [criarItemCategoriaVazio()];
       const listaLiq = (data.itens.disp_poup_di || []).filter(it => it.id !== 'REG_APORTES_VIA_CAIXA');
       if (Math.abs(comp.deducaoCaixa) >= 0.01) {
-        listaLiq.push({ id: 'REG_APORTES_VIA_CAIXA', ativo: 'Aportes em ações via caixa (transferência)', instituicao: 'Painel Polites', valor: politesRound2(-comp.deducaoCaixa), registrado: true, derivado: true });
+        listaLiq.push({ id: 'REG_APORTES_VIA_CAIXA', ativo: 'Aportes em ações via caixa (transferência)', instituicao: 'Painel POLITES', valor: politesRound2(-comp.deducaoCaixa), registrado: true, derivado: true });
       }
       data.itens.disp_poup_di = listaLiq.length ? listaLiq : [criarItemCategoriaVazio()];
       return data;
@@ -1189,9 +1192,9 @@
           weights: customWeights,
           totalMetaPct: parseFloat(customSum.toFixed(1)),
           isCustom: true,
-          isCenarioCritico: offPct >= 49.5,
+          isCenarioCritico: offPct >= 49.5 && typeof politesCenarioCriticoAtivo === 'function' && politesCenarioCriticoAtivo(politesLerDriversDaTela()),
           metaOffshorePct: parseFloat(offPct.toFixed(1)),
-          resumo: `Metas Personalizadas ativas na carteira gerenciável (soma ${customSum.toFixed(1)}%): Exterior ${offPct.toFixed(1)}%. Previdência da previdência separada fora do cômputo, em linha separada.`
+          resumo: `Metas Personalizadas ativas na carteira gerenciável (soma ${customSum.toFixed(2)}%): Exterior ${offPct.toFixed(2)}%. Previdência separada fora do cômputo, em linha separada.`
         };
       }
 
@@ -1202,23 +1205,29 @@
           isCustom: false,
           isCenarioCritico: false,
           metaOffshorePct: (weights.rv_multi_etf || 0) + (weights.cambial_ouro || 0),
-          resumo: 'Alvo renormalizado sem previdência: Liquidez 18,8% • RF Pós/IPCA 25% • FIIs 15% • Ações BR 10% • Internacional 22,5% • Cambial/Ouro 6,2% • BTC 2,5%. Previdência da previdência separada fora do cômputo.'
+          resumo: 'Alvo renormalizado sem previdência: Liquidez 18,80% • RF Pós/IPCA 25,00% • FIIs 15,00% • Ações BR 10,00% • Internacional 22,50% • Cambial/Ouro 6,20% • BTC 2,50%. Previdência separada fora do cômputo.'
         };
       }
 
       const regime = document.getElementById('painel-macro-regime')?.value || document.getElementById('macro-regime')?.value || 'socialista';
       const juros = document.getElementById('painel-macro-juros')?.value || document.getElementById('macro-juros')?.value || 'alta';
+      const jurosEua = document.getElementById('painel-macro-juros-eua')?.value || document.getElementById('macro-juros-eua')?.value || 'alta';
       const fluxo = document.getElementById('painel-macro-fluxo')?.value || document.getElementById('macro-fluxo')?.value || 'saida';
       const commodities = document.getElementById('painel-macro-commodities')?.value || document.getElementById('macro-commodities')?.value || 'alta';
 
-      // CENÁRIO CRÍTICO ESTRUTURAL: só quando os quatro drivers de TENDÊNCIA DE FUNDO estão adversos. 50% EXTERIOR da carteira gerenciável (previdência fora do cômputo).
-      const isCenarioCritico = (regime === 'socialista' && juros === 'alta' && fluxo === 'saida' && commodities === 'alta');
+      // CENÁRIO CRÍTICO ESTRUTURAL — definição única coletor=painel
+      // (politesCenarioCriticoAtivo): regime + juros BR + fluxo + commodities
+      // adversos E fluxo 60p <= -R$ 10 bi. 50% EXTERIOR da gerenciável.
+      const driversAtuais = { regime, jurosBr: juros, jurosEua, fluxo, commodities };
+      const isCenarioCritico = typeof politesCenarioCriticoAtivo === 'function'
+        ? politesCenarioCriticoAtivo(driversAtuais)
+        : (regime === 'socialista' && juros === 'alta' && fluxo === 'saida' && commodities === 'alta');
       if (isCenarioCritico) {
         const criticalWeights = {
           disp_poup_di: 10,
           fundos_rf: 20,
           rv_multi_etf: 38,     // ETFs offshore
-          cambial_ouro: 12,     // Total exterior = 50% da carteira gerenciável
+          cambial_ouro: 12,     // Total exterior = 50,00% da carteira gerenciável
           acoes: 7.5,
           fii_debentures: 10,
           alternativo_btc: 2.5
@@ -1229,7 +1238,7 @@
           isCustom: false,
           isCenarioCritico: true,
           metaOffshorePct: 50,
-          resumo: '🛡️ CENÁRIO CRÍTICO ESTRUTURAL ATIVO (tendência de fundo persistente): 50% Exterior da carteira gerenciável (38% ETFs + 12% Cambial/Ouro). Previdência da previdência separada segue fora do cômputo, com aporte mantido.'
+          resumo: '🛡️ CENÁRIO CRÍTICO ESTRUTURAL ATIVO (tendência de fundo persistente): 50,00% Exterior da carteira gerenciável (38,00% ETFs + 12,00% Cambial/Ouro). Previdência separada segue fora do cômputo, com aporte mantido.'
         };
       }
 
@@ -1242,14 +1251,29 @@
         weights.fii_debentures -= 2;
         weights.acoes -= 2;
         weights.rv_multi_etf -= 2;
-        notas.push('Selic Alta (+3% Liquidez, +3% RF; -2% Ações/FIIs/Internacional)');
+        notas.push('Selic/DI Alta (+3,00% Liquidez, +3,00% RF; -2,00% Ações, -2,00% FIIs, -2,00% Internacional)');
       } else {
         weights.disp_poup_di -= 4;
         weights.fundos_rf -= 2;
         weights.acoes += 3;
         weights.fii_debentures += 2;
         weights.rv_multi_etf += 1;
-        notas.push('Corte Selic (-6% Liquidez; +3% Ações, +2% FIIs, +1% ETFs)');
+        notas.push('Corte Selic (-4,00% Liquidez, -2,00% RF; +3,00% Ações, +2,00% FIIs, +1,00% Internacional)');
+      }
+
+      // 1b. Juros EUA (US 10Y) — driver separado, tilt próprio soma zero
+      if (jurosEua === 'alta') {
+        weights.cambial_ouro += 1;
+        weights.disp_poup_di += 1;
+        weights.rv_multi_etf -= 1;
+        weights.acoes -= 1;
+        notas.push('US 10Y Alto (+1,00% Cambial/Ouro, +1,00% Liquidez; -1,00% Internacional, -1,00% Ações)');
+      } else {
+        weights.cambial_ouro -= 1;
+        weights.disp_poup_di -= 1;
+        weights.rv_multi_etf += 1;
+        weights.acoes += 1;
+        notas.push('US 10Y Baixo (-1,00% Cambial/Ouro, -1,00% Liquidez; +1,00% Internacional, +1,00% Ações)');
       }
 
       // 2. Regime Político-Fiscal
@@ -1258,13 +1282,13 @@
         weights.acoes -= 2;
         weights.fii_debentures -= 2;
         weights.fundos_rf -= 2;
-        notas.push('Risco Fiscal (+6% Internacional; -2% Ações/FIIs/RF)');
+        notas.push('Risco Fiscal (+6,00% Internacional; -2,00% Ações/FIIs/RF)');
       } else {
         weights.acoes += 3;
         weights.fii_debentures += 2;
         weights.disp_poup_di -= 3;
         weights.cambial_ouro -= 2;
-        notas.push('Pró-Mercado (+3% Ações, +2% FIIs; -3% DI, -2% Cambial)');
+        notas.push('Pró-Mercado (+3,00% Ações, +2,00% FIIs; -3,00% DI, -2,00% Cambial)');
       }
 
       // 3. Fluxo Estrangeiro B3
@@ -1272,12 +1296,12 @@
         weights.rv_multi_etf += 2;
         weights.disp_poup_di += 1;
         weights.acoes -= 3;
-        notas.push('Saída Gringa (+2% ETFs Offshore, +1% DI; -3% Ações)');
+        notas.push('Saída Gringa (+2,00% ETFs Offshore, +1,00% DI; -3,00% Ações)');
       } else {
         weights.acoes += 3;
         weights.disp_poup_di -= 2;
         weights.cambial_ouro -= 1;
-        notas.push('Entrada Gringa (+3% Ações; -2% DI, -1% Cambial)');
+        notas.push('Entrada Gringa (+3,00% Ações; -2,00% DI, -1,00% Cambial)');
       }
 
       // 4. Commodities Globais
@@ -1285,34 +1309,21 @@
         weights.acoes += 1;
         weights.cambial_ouro += 1;
         weights.disp_poup_di -= 2;
-        notas.push('Commodities Alta (+1% Ações/Cambial; -2% Liquidez)');
+        notas.push('Commodities Alta (+1,00% Ações/Cambial; -2,00% Liquidez)');
       } else {
         weights.disp_poup_di += 1;
         weights.fundos_rf += 1;
         weights.acoes -= 1;
         weights.cambial_ouro -= 1;
-        notas.push('Commodities Baixa (+1% DI/RF; -1% Ações/Cambial)');
+        notas.push('Commodities Baixa (+1,00% DI/RF; -1,00% Ações/Cambial)');
       }
 
-      // Garantir teto de 15% em Cambial/Ouro e soma exata 100.0% na base gerenciável
-      weights.cambial_ouro = Math.min(15, Math.max(2, weights.cambial_ouro));
-      let sum = 0;
+      // Todos os tilts somam zero sobre a base de 100%: sem clamp nem
+      // renormalização, para as notas descreverem exatamente os pesos
+      // finais (auditoria 26/12/2026). Arredonda a 1 casa.
       Object.keys(weights).forEach(k => {
-        weights[k] = Math.max(0, weights[k]);
-        sum += weights[k];
+        weights[k] = parseFloat(Math.max(0, weights[k]).toFixed(1));
       });
-      if (sum !== 100) {
-        let acc = 0;
-        const keys = Object.keys(weights);
-        keys.forEach((k, i) => {
-          if (i === keys.length - 1) {
-            weights[k] = parseFloat((100 - acc).toFixed(1));
-          } else {
-            weights[k] = parseFloat(((weights[k] / sum) * 100).toFixed(1));
-            acc += weights[k];
-          }
-        });
-      }
 
       return {
         weights,
@@ -1320,6 +1331,6 @@
         isCustom: false,
         isCenarioCritico: false,
         metaOffshorePct: parseFloat(((weights.rv_multi_etf || 0) + (weights.cambial_ouro || 0)).toFixed(1)),
-        resumo: `Ajuste por tendência de fundo (3-6 meses): ${notas.join(' • ')}.`
+        resumo: `Ajuste por tendência de fundo (3-6 meses): ${notas.join(' • ')}. ${typeof politesCenarioCriticoMotivo === 'function' ? politesCenarioCriticoMotivo(driversAtuais) : ''}`
       };
     }

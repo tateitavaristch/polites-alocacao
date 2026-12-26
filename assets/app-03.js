@@ -20,7 +20,7 @@
     function renderizarCarteiraMulticriterioFinal(snapOpt) {
       // Bloco Greenblatt do Cockpit: orçamento = falta para a meta, da mesma
       // fonte de verdade (snapshot + politesEstadoAcoes). Cada aporte,
-      // realocação ou alternância subcarteira separada recalcula entradas,
+      // realocação ou alternância Subcarteira separada recalcula entradas,
       // quantidades aproximadas e percentuais pós-aporte.
       const tbody = document.getElementById('gb-final-portfolio-tbody');
       if (!tbody) return;
@@ -30,73 +30,50 @@
       const targetCount = state.gbTargetCount || 6;
       const maxPerSector = state.gbSectorCap || 1;
 
-      // Current macro regime from Cockpit
-      const regime = (document.getElementById('macro-regime') ? document.getElementById('macro-regime').value : 'socialista');
-      const juros = (document.getElementById('macro-juros') ? document.getElementById('macro-juros').value : 'alta');
-      const fluxo = (document.getElementById('macro-fluxo') ? document.getElementById('macro-fluxo').value : 'saida');
-      const commodities = (document.getElementById('macro-commodities') ? document.getElementById('macro-commodities').value : 'alta');
-
-      // Update macro summary in Tab 2
+      // Greenblatt ISOLADA (decisão de ): filtro
+      // fundamentalista puro, sem multiplicador dos drivers de mercado.
+      // Os drivers atuam só no Cockpit; o cruzamento das duas listas é a
+      // terceira etapa (assets/app-08-cruzamento.js). Sem dupla contagem
+      // macro: convergência entre as listas é confirmação independente.
       const statusElem = document.getElementById('macro-status-greenblatt');
       if (statusElem) {
-        statusElem.innerHTML = `<strong>Ponderação Macroeconômica Ativa:</strong> ` +
-          `<span class="${regime === 'socialista' ? 'text-crimson' : 'text-emerald-400'} font-bold">${regime.toUpperCase()}</span> • ` +
-          `<span class="text-amber-300">SELIC/DI ${juros.toUpperCase()}</span> • ` +
-          `<span class="${fluxo === 'saida' ? 'text-red-400' : 'text-emerald-300'}">FLUXO ${fluxo.toUpperCase()}</span> • ` +
-          `<span class="text-yellow-400">COMMODITIES ${commodities.toUpperCase()}</span>`;
+        statusElem.innerHTML = `<strong>Greenblatt isolada:</strong> ranking só fundamentalista (EV/EBIT, ROIC, P/L, ROE, DY, liquidez), <span class="text-emerald-300 font-bold">sem os drivers de mercado</span> — eles atuam no Cockpit. A lista cruzada abaixo mostra o que passa nos dois filtros.`;
       }
 
-      // Calculate Macro Multiplier for each stock in Fundamentus dataset
       const scoredList = dataset.map(s => {
-        // Base multiple score (lower rank is better -> invert to higher positive score)
         const baseScore = Math.max(10, 300 - s.score_sintese);
-        let macroMult = 1.0;
-        const sec = s.sector || '';
-
-        // Juros (Selic Alta favorece float, bancos, seguradoras e caixas líquidos)
-        if (juros === 'alta') {
-          if (sec.includes('Segur') || sec.includes('Banc') || sec.includes('Financeir')) macroMult += 0.30;
-          else if (sec.includes('Constru') || sec.includes('Varejo') || sec.includes('Educa')) macroMult -= 0.15;
-          if (s.liqcorr >= 2.0) macroMult += 0.15; // Bônus de caixa líquido sob juros altos
-        } else {
-          if (sec.includes('Constru') || sec.includes('Varejo')) macroMult += 0.25; // Corte de juros destrava consumo
-        }
-
-        // Commodities (Superciclo)
-        if (commodities === 'alta') {
-          if (sec.includes('Petr') || sec.includes('Miner') || sec.includes('Agro') || sec.includes('Papel')) macroMult += 0.30;
-        }
-
-        // Risco Político-Fiscal (Privilegia dívida zero e caixas líquidos deprimidos)
-        if (regime === 'socialista') {
-          if (s.liqcorr >= 2.0) macroMult += 0.20;
-          if (s.divliqpatr <= 0.2) macroMult += 0.15;
-        }
-
-        const finalScore = baseScore * Math.max(0.3, macroMult);
-
         return {
           stock: s,
           baseScore: parseFloat(baseScore.toFixed(1)),
-          macroMult: parseFloat(macroMult.toFixed(2)),
-          finalScore: parseFloat(finalScore.toFixed(1))
+          macroMult: 1,
+          finalScore: parseFloat(baseScore.toFixed(1))
         };
       });
 
       // Sort descending by finalScore
       scoredList.sort((a, b) => b.finalScore - a.finalScore);
 
-      // Greedily pick assets while enforcing strict sector descorrelation (maxPerSector)
+      // Ranking completo da Greenblatt isolada, para o cruzamento.
+      state.gbRanking = scoredList.map((item, i) => ({
+        ticker: item.stock.ticker, rank: i + 1, score: item.finalScore,
+        sector: item.stock.sector
+      }));
+
+      // Seleção com teto setorial e sem duas classes da mesma empresa
+      // (raiz do ticker: PETR3/PETR4 contam uma vez).
       const selected = [];
       const sectorCounts = {};
+      const raizesSelecionadas = new Set();
 
       for (let i = 0; i < scoredList.length; i++) {
         const item = scoredList[i];
         const sec = item.stock.sector || 'Outros';
+        const raiz = String(item.stock.ticker).slice(0, 4);
         const currentCount = sectorCounts[sec] || 0;
-        if (currentCount < maxPerSector) {
+        if (currentCount < maxPerSector && !raizesSelecionadas.has(raiz)) {
           selected.push(item);
           sectorCounts[sec] = currentCount + 1;
+          raizesSelecionadas.add(raiz);
           if (selected.length === targetCount) break;
         }
       }
@@ -104,7 +81,7 @@
       state.gbFinalPortfolio = selected;
 
       // Equal weight or normalized
-      const equalWeight = (100 / selected.length).toFixed(1);
+      const equalWeight = (100 / selected.length).toFixed(2);
       const pesoFrac = selected.length > 0 ? 1 / selected.length : 0;
 
       // Estado dinâmico posição/meta/falta + posições atuais por ticker.
@@ -121,15 +98,16 @@
           posicoesGb[String(pos.ticker).toUpperCase()] = pos;
         });
       }
-      Object.values(posicoesGb).forEach(pos => {
-        if (pos.carteiraSeparada && estGb) pos.valor = estGb.posicaoSeparada;
-      });
+      if (posicoesGb['subcarteira separada'] && estGb) {
+        // Subcarteira separada acompanha aportes registrados; fora do cômputo, sinaliza.
+        posicoesGb['subcarteira separada'] = { ...posicoesGb['subcarteira separada'], valor: estGb.posicaoSeparada, carteiraFilho: true };
+      }
       const fmtGb = v => `R$ ${v.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
       const entradasEl = document.getElementById('gb-entradas-resumo');
       if (entradasEl && estGb) {
         entradasEl.innerHTML = faltaGb > 0
-          ? `Com a falta de <strong class="text-blue-300">${fmtGb(faltaGb)}</strong> (${estGb.pctMeta.toFixed(1)}% da meta de ${fmtGb(metaGb)}), entram primeiro, em peso igual: <strong class="text-white">${selected.map(it => it.stock.ticker).join(' → ')}</strong> — ${fmtGb(faltaGb * pesoFrac)} por papel. A cada aporte a falta cai, o orçamento por papel encolhe e os percentuais pós-aporte se reescrevem.`
-          : `<strong class="text-emerald-300">Meta de ações alcançada</strong> (${estGb.pctMeta.toFixed(1)}% de ${fmtGb(metaGb)}${estGb.excedente > 0 ? ', excedente ' + fmtGb(estGb.excedente) : ''}): o ranking abaixo vira filtro de manutenção/troca, sem orçamento de entrada.`;
+          ? `Com a falta de <strong class="text-blue-300">${fmtGb(faltaGb)}</strong> (${estGb.pctMeta.toFixed(2)}% da meta de ${fmtGb(metaGb)}), entram primeiro, em peso igual: <strong class="text-white">${selected.map(it => it.stock.ticker).join(' → ')}</strong> — ${fmtGb(faltaGb * pesoFrac)} por papel. A cada aporte a falta cai, o orçamento por papel encolhe e os percentuais pós-aporte se reescrevem.`
+          : `<strong class="text-emerald-300">Meta de ações alcançada</strong> (${estGb.pctMeta.toFixed(2)}% de ${fmtGb(metaGb)}${estGb.excedente > 0 ? ', excedente ' + fmtGb(estGb.excedente) : ''}): o ranking abaixo vira filtro de manutenção/troca, sem orçamento de entrada.`;
       }
 
       let totalDy = 0;
@@ -146,7 +124,9 @@
         const entradaGb = faltaGb * pesoFrac;
         const qtdGb = s.price > 0 ? Math.floor(entradaGb / s.price) : 0;
         const dbGb = (typeof ASSETS_DB !== 'undefined' && ASSETS_DB[s.ticker]) ? ASSETS_DB[s.ticker] : null;
-        const grandesFundosGb = '<span class="text-[9px] text-gray-500">sem dado</span>';
+        const grandesFundosGb = dbGb && dbGb.isGrandesFundos
+          ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 font-bold">grandes fundos ✓</span>'
+          : '<span class="text-[9px] text-gray-500">sem dado</span>';
         const tr = document.createElement('tr');
         tr.className = "hover:bg-gray-800/40 transition";
         tr.innerHTML = `
@@ -160,18 +140,18 @@
           </td>
           <td class="py-2.5 px-2 text-gray-300 font-bold text-[11px]">${s.sector}</td>
           <td class="py-2.5 px-2 text-white font-bold font-mono">R$ ${s.price.toFixed(2)}</td>
-          <td class="py-2.5 px-2 text-emerald-400 font-bold font-mono">${s.pl.toFixed(1)}</td>
-          <td class="py-2.5 px-2 text-emerald-400 font-bold font-mono">${s.evebit.toFixed(1)}</td>
-          <td class="py-2.5 px-2 text-amber-300 font-bold font-mono">${s.roic.toFixed(1)}%</td>
-          <td class="py-2.5 px-2 text-amber-300 font-bold font-mono">${s.roe.toFixed(1)}%</td>
-          <td class="py-2.5 px-2 text-emerald-300 font-bold font-mono">${s.dy.toFixed(1)}%</td>
+          <td class="py-2.5 px-2 text-emerald-400 font-bold font-mono">${s.pl.toFixed(2)}</td>
+          <td class="py-2.5 px-2 text-emerald-400 font-bold font-mono">${s.evebit.toFixed(2)}</td>
+          <td class="py-2.5 px-2 text-amber-300 font-bold font-mono">${s.roic.toFixed(2)}%</td>
+          <td class="py-2.5 px-2 text-amber-300 font-bold font-mono">${s.roe.toFixed(2)}%</td>
+          <td class="py-2.5 px-2 text-emerald-300 font-bold font-mono">${s.dy.toFixed(2)}%</td>
           <td class="py-2.5 px-2 font-mono ${s.liqcorr >= 2.0 ? 'text-blue-300 font-bold' : 'text-gray-300'}">${s.liqcorr.toFixed(2)}x</td>
-          <td class="py-2.5 px-2 font-mono text-xs font-bold text-amber-400">x${item.macroMult}</td>
-          <td class="py-2.5 px-2 font-mono font-black text-emerald-400">${item.finalScore}</td>
+          <td class="py-2.5 px-2 font-mono text-xs text-emerald-300" title="Greenblatt isolada: sem ajuste de drivers">isolada</td>
+          <td class="py-2.5 px-2 font-mono font-black text-emerald-400">${Number(item.finalScore).toFixed(2)}</td>
           <td class="py-2.5 px-2 font-mono font-bold text-white bg-amber-500/10">${equalWeight}%</td>
-          <td class="py-2.5 px-2 font-mono ${jaTemGb ? 'text-emerald-300 font-bold' : 'text-gray-500'}">${jaTemGb ? fmtGb(jaTemGb.valor) + (jaTemGb.carteiraSeparada ? ' (subcarteira' + (estGb && !estGb.subcarteiraDentro ? ', fora' : '') + ')' : '') : '—'}</td>
+          <td class="py-2.5 px-2 font-mono ${jaTemGb ? 'text-emerald-300 font-bold' : 'text-gray-500'}">${jaTemGb ? fmtGb(jaTemGb.valor) + (jaTemGb.carteiraFilho ? ' (Subcarteira' + (estGb && !estGb.subcarteiraDentro ? ', fora' : '') + ')' : '') : '—'}</td>
           <td class="py-2.5 px-2 font-mono ${entradaGb > 0 ? 'text-blue-200 font-bold' : 'text-gray-500'}">${entradaGb > 0 ? fmtGb(entradaGb) + ' · ~' + qtdGb.toLocaleString('pt-BR') + ' ações' : '—'}</td>
-          <td class="py-2.5 px-2 font-mono text-gray-200">${metaGb > 0 ? (((jaTemGb ? jaTemGb.valor : 0) + entradaGb) / metaGb * 100).toFixed(1) + '%' : '—'}</td>
+          <td class="py-2.5 px-2 font-mono text-gray-200">${metaGb > 0 ? (((jaTemGb ? jaTemGb.valor : 0) + entradaGb) / metaGb * 100).toFixed(2) + '%' : '—'}</td>
           <td class="py-2.5 px-3 text-right">${grandesFundosGb}</td>
         `;
         tbody.appendChild(tr);
@@ -179,12 +159,12 @@
 
       // Update summary stats
       const distinctSectorsCount = Object.keys(sectorCounts).length;
-      const avgDy = selected.length > 0 ? (totalDy / selected.length).toFixed(1) : 0;
-      const avgPl = selected.length > 0 ? (totalPl / selected.length).toFixed(1) : 0;
-      const avgRoic = selected.length > 0 ? (totalRoic / selected.length).toFixed(1) : 0;
+      const avgDy = selected.length > 0 ? (totalDy / selected.length).toFixed(2) : 0;
+      const avgPl = selected.length > 0 ? (totalPl / selected.length).toFixed(2) : 0;
+      const avgRoic = selected.length > 0 ? (totalRoic / selected.length).toFixed(2) : 0;
 
       if (document.getElementById('stat-gb-sectors')) {
-        document.getElementById('stat-gb-sectors').innerText = `${distinctSectorsCount} Setores Distintos (${distinctSectorsCount === selected.length ? '100% Descorrelacionada' : 'Baixa Correlação'})`;
+        document.getElementById('stat-gb-sectors').innerText = `${distinctSectorsCount} Setores Distintos (${distinctSectorsCount === selected.length ? '100,00% Descorrelacionada' : 'Baixa Correlação'})`;
       }
       if (document.getElementById('stat-gb-dy')) {
         document.getElementById('stat-gb-dy').innerText = `DY Médio: ${avgDy}% a.a.`;
@@ -195,6 +175,7 @@
       if (document.getElementById('stat-gb-roic')) {
         document.getElementById('stat-gb-roic').innerText = `ROIC Médio: ${avgRoic}%`;
       }
+      if (typeof renderizarCruzamento === 'function') renderizarCruzamento();
     }
 
     function renderizarTabelaMultiplos() {
@@ -243,17 +224,17 @@
           <td class="py-2 px-2 text-gray-300 font-bold text-[11px] truncate max-w-[130px]">${asset.name || asset.ticker}</td>
           <td class="py-2 px-2 text-gray-400 text-[10px] truncate max-w-[120px]">${asset.sector}</td>
           <td class="py-2 px-2 text-gray-200 font-mono font-bold">R$ ${asset.price.toFixed(2)}</td>
-          <td class="py-2 px-2 ${asset.pl > 0 && asset.pl < 8 ? 'text-emerald-400 font-bold' : 'text-gray-300'} font-mono">${asset.pl.toFixed(1)}</td>
+          <td class="py-2 px-2 ${asset.pl > 0 && asset.pl < 8 ? 'text-emerald-400 font-bold' : 'text-gray-300'} font-mono">${asset.pl.toFixed(2)}</td>
           <td class="py-2 px-2 text-gray-400 font-mono">${asset.pvp.toFixed(2)}</td>
-          <td class="py-2 px-2 text-amber-300 font-bold font-mono">${asset.dy.toFixed(1)}%</td>
-          <td class="py-2 px-2 ${asset.evebit > 0 && asset.evebit < 6 ? 'text-emerald-400 font-bold' : 'text-gray-300'} font-mono">${asset.evebit.toFixed(1)}</td>
-          <td class="py-2 px-2 ${asset.roic > 20 ? 'text-emerald-400 font-bold' : 'text-gray-300'} font-mono">${asset.roic.toFixed(1)}%</td>
-          <td class="py-2 px-2 ${asset.roe > 20 ? 'text-emerald-400 font-bold' : 'text-gray-300'} font-mono">${asset.roe.toFixed(1)}%</td>
-          <td class="py-2 px-2 text-gray-400 font-mono">${asset.mrgebit.toFixed(1)}%</td>
-          <td class="py-2 px-2 text-gray-400 font-mono">${asset.mrgliq.toFixed(1)}%</td>
+          <td class="py-2 px-2 text-amber-300 font-bold font-mono">${asset.dy.toFixed(2)}%</td>
+          <td class="py-2 px-2 ${asset.evebit > 0 && asset.evebit < 6 ? 'text-emerald-400 font-bold' : 'text-gray-300'} font-mono">${asset.evebit.toFixed(2)}</td>
+          <td class="py-2 px-2 ${asset.roic > 20 ? 'text-emerald-400 font-bold' : 'text-gray-300'} font-mono">${asset.roic.toFixed(2)}%</td>
+          <td class="py-2 px-2 ${asset.roe > 20 ? 'text-emerald-400 font-bold' : 'text-gray-300'} font-mono">${asset.roe.toFixed(2)}%</td>
+          <td class="py-2 px-2 text-gray-400 font-mono">${asset.mrgebit.toFixed(2)}%</td>
+          <td class="py-2 px-2 text-gray-400 font-mono">${asset.mrgliq.toFixed(2)}%</td>
           <td class="py-2 px-2 ${asset.liqcorr >= 2.0 ? 'text-blue-300 font-bold' : 'text-gray-300'} font-mono">${asset.liqcorr.toFixed(2)}</td>
           <td class="py-2 px-2 text-gray-400 font-mono">${asset.divliqpatr.toFixed(2)}</td>
-          <td class="py-2 px-2 text-gray-400 font-mono">${asset.cresc5a >= 0 ? '+' : ''}${asset.cresc5a.toFixed(1)}%</td>
+          <td class="py-2 px-2 text-gray-400 font-mono">${asset.cresc5a >= 0 ? '+' : ''}${asset.cresc5a.toFixed(2)}%</td>
           <td class="py-2 px-3 text-right">
             <span class="text-[9px] px-2 py-0.5 rounded-full font-bold ${asset.badgeClass}">${asset.classificacao}</span>
           </td>
@@ -319,7 +300,7 @@ Estes ativos foram sincronizados e estão prontos para simulação no Cockpit Pr
           responsive: true, maintainAspectRatio: false,
           plugins: { legend: { display: false } },
           scales: {
-            y: { max: 100, ticks: { callback: v => v + '%', color: '#6B7280', font: { size: 10 } }, grid: { color: '#1F2E4D' } },
+            y: { max: 100, ticks: { callback: v => Number(v).toFixed(2).replace('.', ',') + '%', color: '#6B7280', font: { size: 10 } }, grid: { color: '#1F2E4D' } },
             x: { ticks: { color: '#9CA3AF', font: { size: 10 } }, grid: { display: false } }
           }
         }
@@ -470,14 +451,14 @@ Estes ativos foram sincronizados e estão prontos para simulação no Cockpit Pr
         const price = item.price || (ASSETS_DB[ticker] ? ASSETS_DB[ticker].price : 20.0);
         const shares = item.shares;
         const lotes = isCustodiaMode ? item.lotesLivres : Math.floor(shares / 100);
-        const corretora = item.corretorasStr || item.corretora || 'Corretora de exemplo';
+        const corretora = item.corretorasStr || item.corretora || 'Clear Corretora';
         const hasOptions = hasOptionsLiquidity(ticker);
 
         const tr = document.createElement('tr');
         tr.className = 'hover:bg-gray-800/40 transition';
 
         // 1. Assets without liquid options on B3 (e.g. Small caps, BDRs, ETFs)
-        if (!hasOptions || false) {
+        if (!hasOptions || ticker === 'BERK34' || ticker === 'GOLD11') {
           tr.innerHTML = `
             <td class="py-2 px-3 font-bold text-white">
               <div class="flex items-center space-x-1.5">
@@ -522,14 +503,14 @@ Estes ativos foram sincronizados e estão prontos para simulação no Cockpit Pr
 
         // 3. Liquid B3 stock with standard lots (Financiamento Sistemático OTM ~4.5%)
         const strike = Math.round(price * 1.045 * 100) / 100;
-        const otmPct = (((strike - price) / price) * 100).toFixed(1);
+        const otmPct = (((strike - price) / price) * 100).toFixed(2);
         const optTicker = `${ticker.slice(0, 4)}${monthLetter}${Math.round(strike * 10)}`;
         const unitPremium = Math.max(0.10, Math.round(price * 0.021 * 100) / 100);
         const monthlyIncome = lotes * 100 * unitPremium;
         totalMonthlyIncome += monthlyIncome;
 
         const yieldMonthly = ((unitPremium / price) * 100).toFixed(2);
-        const yieldAnnual = (yieldMonthly * 12).toFixed(1);
+        const yieldAnnual = (yieldMonthly * 12).toFixed(2);
         const breakEven = (price - unitPremium).toFixed(2);
         const maxProfitPct = (((strike - price + unitPremium) / price) * 100).toFixed(2);
 
@@ -563,29 +544,29 @@ Estes ativos foram sincronizados e estão prontos para simulação no Cockpit Pr
 
         boletaOpcoesLines.push(
           `VENDA ABERTURA: ${lotes * 100} ${optTicker} (CALL Série ${monthLetter} - Venc. ${targetExpiryDate.toLocaleDateString('pt-BR')}) a R$ ${unitPremium.toFixed(2)} ` +
-          `(Strike R$ ${strike.toFixed(2)} | Cobertura: ${lotes * 100} ${ticker} | Renda: R$ ${monthlyIncome.toLocaleString('pt-BR', {minimumFractionDigits: 2})} | Corretora: ${corretora})`
+          `(Strike R$ ${strike.toFixed(2)} | Cobertura: ${lotes * 100} ${ticker} | Renda: R$ ${monthlyIncome.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2})} | Corretora: ${corretora})`
         );
       });
 
       // Update badge
       const badgeElem = document.getElementById('badge-total-covered-income');
       if (badgeElem) {
-        badgeElem.innerText = `+ R$ ${totalMonthlyIncome.toLocaleString('pt-BR', {minimumFractionDigits: 2})}/mês`;
+        badgeElem.innerText = `+ R$ ${totalMonthlyIncome.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}/mês`;
       }
 
       // Build options boleta text
       window.currentBoletaOpcoesText =
-        `=== BOLETA DE FINANCIAMENTO COBERTO B3 (Polites) ===\n` +
+        `=== BOLETA DE FINANCIAMENTO COBERTO B3 (POLITES-IA) ===\n` +
         `Data de Emissão: ${new Date().toLocaleDateString('pt-BR')}\n` +
         `Série Vigente B3: Série ${monthLetter} (Vencimento 3ª Sexta-feira: ${targetExpiryDate.toLocaleDateString('pt-BR')} - Faltam ${businessDaysLeft} dias úteis)\n` +
         `Base: ${isCustodiaMode ? 'PATRIMÔNIO EM CUSTÓDIA REAL' : 'CARTEIRA RECOMENDADA OTIMIZADA'}\n` +
-        `Estratégia: Venda Coberta Sistemática de CALL OTM (~4,5% acima do spot)\n` +
-        `Garantia Exigida: 100% Coberta pelas ações em custódia (Margem Zero)\n` +
+        `Estratégia: Venda Coberta Sistemática de CALL OTM (~4,50% acima do spot)\n` +
+        `Garantia Exigida: 100,00% Coberta pelas ações em custódia (Margem Zero)\n` +
         `----------------------------------------------------------------------\n` +
         (boletaOpcoesLines.length > 0 ? boletaOpcoesLines.join('\n') : 'Nenhuma opção com lote padrão (mín. 100 ações) disponível para venda coberta.') +
         `\n----------------------------------------------------------------------\n` +
-        `Renda Mensal Estimada em Prêmios: + R$ ${totalMonthlyIncome.toLocaleString('pt-BR', {minimumFractionDigits: 2})}/mês\n` +
-        `Renda Anualizada Estimada: + R$ ${(totalMonthlyIncome * 12).toLocaleString('pt-BR', {minimumFractionDigits: 2})}/ano\n`;
+        `Renda Mensal Estimada em Prêmios: + R$ ${totalMonthlyIncome.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}/mês\n` +
+        `Renda Anualizada Estimada: + R$ ${(totalMonthlyIncome * 12).toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}/ano\n`;
     }
 
     function copiarBoletaOpcoes() {
@@ -707,40 +688,40 @@ Estes ativos foram sincronizados e estão prontos para simulação no Cockpit Pr
 
       // Card 3: Valuation e Earnings Yield
       const plCkpElem = document.getElementById('cmp-pl-cockpit');
-      if (plCkpElem) plCkpElem.innerText = `${cockpitPlWeighted.toFixed(1)}x P/L`;
+      if (plCkpElem) plCkpElem.innerText = `${cockpitPlWeighted.toFixed(2)}x P/L`;
 
       const eyCkpElem = document.getElementById('cmp-ey-cockpit');
-      if (eyCkpElem) eyCkpElem.innerText = `EY: ${cockpitEy.toFixed(1)}% a.a.`;
+      if (eyCkpElem) eyCkpElem.innerText = `EY: ${cockpitEy.toFixed(2)}% a.a.`;
 
       const plGbElem = document.getElementById('cmp-pl-gb');
-      if (plGbElem) plGbElem.innerText = `${gbPlWeighted.toFixed(1)}x P/L`;
+      if (plGbElem) plGbElem.innerText = `${gbPlWeighted.toFixed(2)}x P/L`;
 
       const eyGbElem = document.getElementById('cmp-ey-gb');
-      if (eyGbElem) eyGbElem.innerText = `EY: ${gbEy.toFixed(1)}% a.a.`;
+      if (eyGbElem) eyGbElem.innerText = `EY: ${gbEy.toFixed(2)}% a.a.`;
 
       const plDeltaElem = document.getElementById('cmp-pl-delta');
       if (plDeltaElem) {
-        const descText = plDiscountPct <= 0 ? `${Math.abs(plDiscountPct).toFixed(1)}% de desconto` : `+${plDiscountPct.toFixed(1)}% prêmio`;
-        plDeltaElem.innerText = `${deltaPl < 0 ? 'Barganha: ' : ''}${deltaPl.toFixed(1)}x (${descText})`;
+        const descText = plDiscountPct <= 0 ? `${Math.abs(plDiscountPct).toFixed(2)}% de desconto` : `+${plDiscountPct.toFixed(2)}% prêmio`;
+        plDeltaElem.innerText = `${deltaPl < 0 ? 'Barganha: ' : ''}${deltaPl.toFixed(2)}x (${descText})`;
         plDeltaElem.className = `text-[9.5px] font-mono font-bold pt-1 border-t border-gray-700/60 ${deltaPl <= 0 ? 'text-blue-300' : 'text-gray-400'}`;
       }
 
       // Card 4: ROIC e ROE
       const roicCkpElem = document.getElementById('cmp-roic-cockpit');
-      if (roicCkpElem) roicCkpElem.innerText = `ROIC: ${cockpitRoicWeighted.toFixed(1)}%`;
+      if (roicCkpElem) roicCkpElem.innerText = `ROIC: ${cockpitRoicWeighted.toFixed(2)}%`;
 
       const roeCkpElem = document.getElementById('cmp-roe-cockpit');
-      if (roeCkpElem) roeCkpElem.innerText = `ROE: ${cockpitRoeWeighted.toFixed(1)}%`;
+      if (roeCkpElem) roeCkpElem.innerText = `ROE: ${cockpitRoeWeighted.toFixed(2)}%`;
 
       const roicGbElem = document.getElementById('cmp-roic-gb');
-      if (roicGbElem) roicGbElem.innerText = `ROIC: ${gbRoicWeighted.toFixed(1)}%`;
+      if (roicGbElem) roicGbElem.innerText = `ROIC: ${gbRoicWeighted.toFixed(2)}%`;
 
       const roeGbElem = document.getElementById('cmp-roe-gb');
-      if (roeGbElem) roeGbElem.innerText = `ROE: ${gbRoeWeighted.toFixed(1)}%`;
+      if (roeGbElem) roeGbElem.innerText = `ROE: ${gbRoeWeighted.toFixed(2)}%`;
 
       const roicDeltaElem = document.getElementById('cmp-roic-delta');
       if (roicDeltaElem) {
-        roicDeltaElem.innerText = `${deltaRoic >= 0 ? '+' : ''}${deltaRoic.toFixed(1)}% p.p. ROIC | ${deltaRoe >= 0 ? '+' : ''}${deltaRoe.toFixed(1)}% p.p. ROE`;
+        roicDeltaElem.innerText = `${deltaRoic >= 0 ? '+' : ''}${deltaRoic.toFixed(2)}% p.p. ROIC | ${deltaRoe >= 0 ? '+' : ''}${deltaRoe.toFixed(2)}% p.p. ROE`;
         roicDeltaElem.className = `text-[9.5px] font-mono font-bold pt-1 border-t border-gray-700/60 ${deltaRoic >= 0 ? 'text-amber-300' : 'text-gray-400'}`;
       }
 
@@ -769,11 +750,11 @@ Estes ativos foram sincronizados e estão prontos para simulação no Cockpit Pr
               ${isCommon ? '<span class="text-[9px] bg-emerald-500/20 text-emerald-300 px-1 rounded font-bold">Em Ambas</span>' : ''}
               ${a.isUSD ? '<span class="text-[9px] bg-blue-500/20 text-blue-300 px-1 rounded font-bold">USD</span>' : ''}
             </td>
-            <td class="p-2 font-mono font-bold text-amber-400">${it.weight.toFixed(1)}%</td>
+            <td class="p-2 font-mono font-bold text-amber-400">${it.weight.toFixed(2)}%</td>
             <td class="p-2 font-mono text-gray-300">R$ ${a.price.toFixed(2)}</td>
             <td class="p-2 font-mono font-bold text-emerald-400">${a.dy.toFixed(2)}% a.a.</td>
-            <td class="p-2 font-mono text-amber-300 font-bold">${(a.roic || 12.0).toFixed(1)}%</td>
-            <td class="p-2 text-right font-mono text-gray-300">${((a.pl !== undefined && a.pl !== null) ? a.pl : (a.pe || 8.0)).toFixed(1)}x</td>
+            <td class="p-2 font-mono text-amber-300 font-bold">${(a.roic || 12.0).toFixed(2)}%</td>
+            <td class="p-2 text-right font-mono text-gray-300">${((a.pl !== undefined && a.pl !== null) ? a.pl : (a.pe || 8.0)).toFixed(2)}x</td>
           `;
           tbodyCkp.appendChild(tr);
         });
@@ -784,10 +765,10 @@ Estes ativos foram sincronizados e estão prontos para simulação no Cockpit Pr
       if (tfDyCkp) tfDyCkp.innerText = `${cockpitDyWeighted.toFixed(2)}% a.a.`;
 
       const tfRoicCkp = document.getElementById('cmp-tfoot-roic-cockpit');
-      if (tfRoicCkp) tfRoicCkp.innerText = `${cockpitRoicWeighted.toFixed(1)}%`;
+      if (tfRoicCkp) tfRoicCkp.innerText = `${cockpitRoicWeighted.toFixed(2)}%`;
 
       const tfPlCkp = document.getElementById('cmp-tfoot-pl-cockpit');
-      if (tfPlCkp) tfPlCkp.innerText = `${cockpitPlWeighted.toFixed(1)}x`;
+      if (tfPlCkp) tfPlCkp.innerText = `${cockpitPlWeighted.toFixed(2)}x`;
 
       // 4. Render Greenblatt Table Column (6 columns)
       const tbodyGb = document.getElementById('cmp-tbody-gb');
@@ -804,11 +785,11 @@ Estes ativos foram sincronizados e estão prontos para simulação no Cockpit Pr
               ${isCommon ? '<span class="text-[9px] bg-emerald-500/20 text-emerald-300 px-1 rounded font-bold">Em Ambas</span>' : ''}
               <span class="text-[9px] text-gray-500">${s.sector.slice(0, 8)}</span>
             </td>
-            <td class="p-2 font-mono font-bold text-emerald-400">${gbEqualWeight.toFixed(1)}%</td>
+            <td class="p-2 font-mono font-bold text-emerald-400">${gbEqualWeight.toFixed(2)}%</td>
             <td class="p-2 font-mono text-gray-300">R$ ${s.price.toFixed(2)}</td>
             <td class="p-2 font-mono font-bold text-emerald-300">${s.dy.toFixed(2)}% a.a.</td>
-            <td class="p-2 font-mono text-amber-300 font-bold">${s.roic.toFixed(1)}%</td>
-            <td class="p-2 text-right font-mono text-blue-300 font-bold">${s.pl.toFixed(1)}x</td>
+            <td class="p-2 font-mono text-amber-300 font-bold">${s.roic.toFixed(2)}%</td>
+            <td class="p-2 text-right font-mono text-blue-300 font-bold">${s.pl.toFixed(2)}x</td>
           `;
           tbodyGb.appendChild(tr);
         });
@@ -819,16 +800,16 @@ Estes ativos foram sincronizados e estão prontos para simulação no Cockpit Pr
       if (tfDyGb) tfDyGb.innerText = `${gbDyWeighted.toFixed(2)}% a.a.`;
 
       const tfRoicGb = document.getElementById('cmp-tfoot-roic-gb');
-      if (tfRoicGb) tfRoicGb.innerText = `${gbRoicWeighted.toFixed(1)}%`;
+      if (tfRoicGb) tfRoicGb.innerText = `${gbRoicWeighted.toFixed(2)}%`;
 
       const tfPlGb = document.getElementById('cmp-tfoot-pl-gb');
-      if (tfPlGb) tfPlGb.innerText = `${gbPlWeighted.toFixed(1)}x`;
+      if (tfPlGb) tfPlGb.innerText = `${gbPlWeighted.toFixed(2)}x`;
 
       // Overlap calculation
       const commonCount = [...cockpitTickers].filter(t => gbTickers.has(t)).length;
       const overlapElem = document.getElementById('cmp-overlap-text');
       if (overlapElem) {
-        overlapElem.innerText = `${commonCount} ativo(s) em comum (${((commonCount / (cockpitPortfolio.length || 1)) * 100).toFixed(0)}% de convergência)`;
+        overlapElem.innerText = `${commonCount} ativo(s) em comum (${((commonCount / (cockpitPortfolio.length || 1)) * 100).toFixed(2)}% de convergência)`;
       }
 
       // 5. Algorithmic Verdict
@@ -836,11 +817,11 @@ Estes ativos foram sincronizados e estão prontos para simulação no Cockpit Pr
       if (vereditoCard) {
         let vText = '';
         if (state.subCarteiraAtiva === 'carteira3') {
-          vText = `<strong>Diagnóstico Polites:</strong> Seu Cockpit atual está configurado na <strong>Carteira 3 (Bunker Macro)</strong> com ${cockpitUsdWeight.toFixed(0)}% de exposição em moeda forte e ouro, visando blindagem patrimonial absoluta contra estresse fiscal. Em contrapartida, a <strong>Carteira Greenblatt Otimizada</strong> foca em pura barganha e proventos, entregando <strong>${deltaDy >= 0 ? '+' : ''}${deltaDy.toFixed(1)}% a mais de Dividend Yield</strong> (+R$ ${deltaIncome.toLocaleString('pt-BR', {minimumFractionDigits: 2})} adicionais/ano) com P/L de apenas <strong>${gbPlWeighted.toFixed(1)}x</strong>. Se o objetivo no momento for renda passiva imediata com múltiplos deprimidos, a importação da Greenblatt é altamente atrativa.`;
+          vText = `<strong>Diagnóstico POLITES-AI:</strong> Seu Cockpit atual está configurado na <strong>Carteira 3 (Bunker Macro)</strong> com ${cockpitUsdWeight.toFixed(2)}% de exposição em moeda forte e ouro, visando blindagem patrimonial absoluta contra estresse fiscal. Em contrapartida, a <strong>Carteira Greenblatt Otimizada</strong> foca em pura barganha e proventos, entregando <strong>${deltaDy >= 0 ? '+' : ''}${deltaDy.toFixed(2)}% a mais de Dividend Yield</strong> (+R$ ${deltaIncome.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2})} adicionais/ano) com P/L de apenas <strong>${gbPlWeighted.toFixed(2)}x</strong>. Se o objetivo no momento for renda passiva imediata com múltiplos deprimidos, a importação da Greenblatt é altamente atrativa.`;
         } else if (state.subCarteiraAtiva === 'carteira2') {
-          vText = `<strong>Diagnóstico Polites:</strong> Tanto a <strong>Carteira 2 (Previdenciária)</strong> quanto a <strong>Greenblatt Otimizada</strong> compartilham forte perfil gerador de caixa. A Greenblatt oferece maior dispersão multissetorial e desconto em P/L (<strong>${gbPlWeighted.toFixed(1)}x</strong> vs ${cockpitPlWeighted.toFixed(1)}x do Cockpit), gerando ${deltaIncome >= 0 ? 'um acréscimo' : 'uma variação'} de R$ ${Math.abs(deltaIncome).toLocaleString('pt-BR', {minimumFractionDigits: 2})} nos proventos anuais para o capital de R$ ${capital.toLocaleString('pt-BR')}.`;
+          vText = `<strong>Diagnóstico POLITES-AI:</strong> Tanto a <strong>Carteira 2 (Previdenciária)</strong> quanto a <strong>Greenblatt Otimizada</strong> compartilham forte perfil gerador de caixa. A Greenblatt oferece maior dispersão multissetorial e desconto em P/L (<strong>${gbPlWeighted.toFixed(2)}x</strong> vs ${cockpitPlWeighted.toFixed(2)}x do Cockpit), gerando ${deltaIncome >= 0 ? 'um acréscimo' : 'uma variação'} de R$ ${Math.abs(deltaIncome).toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2})} nos proventos anuais para o capital de R$ ${capital.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}.`;
         } else {
-          vText = `<strong>Diagnóstico Polites:</strong> A <strong>Carteira 1 (Compounders / Buffett)</strong> foca em qualidade secular de lucros e moats competitivos (ROIC ${cockpitRoicWeighted.toFixed(1)}%), enquanto a <strong>Greenblatt Otimizada</strong> prioriza valuation descontado no quartil de múltiplos (P/L ${gbPlWeighted.toFixed(1)}x) e yield imediato de ${gbDyWeighted.toFixed(1)}% a.a.`;
+          vText = `<strong>Diagnóstico POLITES-AI:</strong> A <strong>Carteira 1 (Compounders / Buffett)</strong> foca em qualidade secular de lucros e moats competitivos (ROIC ${cockpitRoicWeighted.toFixed(2)}%), enquanto a <strong>Greenblatt Otimizada</strong> prioriza valuation descontado no quartil de múltiplos (P/L ${gbPlWeighted.toFixed(2)}x) e yield imediato de ${gbDyWeighted.toFixed(2)}% a.a.`;
         }
         vereditoCard.innerHTML = vText;
       }
@@ -914,7 +895,7 @@ Estes ativos foram sincronizados e estão prontos para simulação no Cockpit Pr
           corretoras: new Set(pos.custodia ? [pos.custodia] : []),
           coveredContracts: 0,
           aberturaCarteira: true,
-          carteirasubcarteira: !!pos.carteiraSeparada,
+          carteiraSeparada: !!pos.carteiraFilho,
           value: pos.valor || 0
         };
       });
@@ -935,7 +916,7 @@ Estes ativos foram sincronizados e estão prontos para simulação no Cockpit Pr
         }
         if (!t.politesSyncAcoes || simulada || !ticker) return;
         if (!custodiaObj[ticker]) {
-          custodiaObj[ticker] = { ticker, shares: 0, totalCost: 0, corretoras: new Set(), coveredContracts: 0, aberturaCarteira: false, carteirasubcarteira: !!t.carteirasubcarteira, value: 0 };
+          custodiaObj[ticker] = { ticker, shares: 0, totalCost: 0, corretoras: new Set(), coveredContracts: 0, aberturaCarteira: false, carteiraSeparada: !!t.carteiraSeparada, value: 0 };
         }
         const pos = custodiaObj[ticker];
         const precoAtual = (typeof politesPrecoAtualTicker === 'function') ? politesPrecoAtualTicker(ticker, price) : price;
@@ -950,7 +931,7 @@ Estes ativos foram sincronizados e estão prontos para simulação no Cockpit Pr
           pos.value = Math.max(0, (pos.value || 0) - qty * precoAtual);
         }
         if (t.corretora) pos.corretoras.add(t.corretora);
-        if (t.carteirasubcarteira) pos.carteirasubcarteira = true;
+        if (t.carteiraSeparada) pos.carteiraSeparada = true;
       });
       for (let k in custodiaObj) {
         const item = custodiaObj[k];
@@ -1062,7 +1043,7 @@ Estes ativos foram sincronizados e estão prontos para simulação no Cockpit Pr
     function confirmarRegistroCompraCarteira() {
       const chkFria = document.getElementById('modal-buy-cold-review');
       if (chkFria && !chkFria.checked) {
-        alert("Protocolo de Mindset (Item 1c): Antes de executar a compra, revise friamente os ativos, os lotes e os limites de risco (1%/2%/6%/10%) e marque a caixa de Revisão Fria.");
+        alert("Protocolo de Mindset (Item 1c): Antes de executar a compra, revise friamente os ativos, os lotes e os limites de risco (1,00%/2,00%/6,00%/10,00%) e marque a caixa de Revisão Fria.");
         return;
       }
 
@@ -1084,8 +1065,8 @@ Estes ativos foram sincronizados e estão prontos para simulação no Cockpit Pr
           quantity: it.shares,
           price: it.price,
           costs: 0.0,
-          notes: (state.sandboxMode ? '[SIMULAÇÃO] ' : '') + 'Aquisição da Carteira Recomendada Polites',
-          politesSyncAcoes: true, origemRecurso: 'caixa', simulacao: !!state.sandboxMode, carteirasubcarteira: false
+          notes: (state.sandboxMode ? '[SIMULAÇÃO] ' : '') + 'Aquisição da Carteira Recomendada POLITES-IA',
+          politesSyncAcoes: true, origemRecurso: 'caixa', simulacao: !!state.sandboxMode, carteiraSeparada: false
         });
       });
 
@@ -1117,9 +1098,9 @@ Estes ativos foram sincronizados e estão prontos para simulação no Cockpit Pr
       document.getElementById('modal-call-contracts').value = maxContracts;
       document.getElementById('modal-call-contracts').max = maxContracts;
 
-      if (corretora && corretora.includes('Exemplo')) document.getElementById('modal-call-corretora').value = 'Corretora de exemplo';
-      else if (corretora && corretora.includes('Exemplo B')) document.getElementById('modal-call-corretora').value = 'Corretora de exemplo B';
-      else if (corretora && corretora.includes('Exemplo A')) document.getElementById('modal-call-corretora').value = 'Corretora de exemplo A';
+      if (corretora && corretora.includes('Clear')) document.getElementById('modal-call-corretora').value = 'Clear Corretora';
+      else if (corretora && corretora.includes('BTG')) document.getElementById('modal-call-corretora').value = 'BTG Pactual';
+      else if (corretora && corretora.includes('XP')) document.getElementById('modal-call-corretora').value = 'XP Investimentos';
 
       recalcularRendaCallModal();
       modal.classList.remove('hidden');
@@ -1160,7 +1141,7 @@ Estes ativos foram sincronizados e estão prontos para simulação no Cockpit Pr
         price: premium,
         costs: 0.0,
         notes: `Venda coberta OTM (Strike R$ ${strike.toFixed(2)} sobre custódia ${underlying})`,
-        politesSyncAcoes: true, origemRecurso: 'caixa', simulacao: !!state.sandboxMode, carteirasubcarteira: false
+        politesSyncAcoes: true, origemRecurso: 'caixa', simulacao: !!state.sandboxMode, carteiraSeparada: false
       });
 
       salvarTransacoesNoStorage();
@@ -1211,7 +1192,7 @@ Estes ativos foram sincronizados e estão prontos para simulação no Cockpit Pr
         costs: 0.0,
         notes: notes,
         politesSyncAcoes: true, origemRecurso: 'caixa', simulacao: !!state.sandboxMode,
-        carteirasubcarteira: /subcarteira/i.test(notes)
+        carteiraSeparada: ticker === 'subcarteira separada' && /subcarteira/i.test(notes)
       });
 
       salvarTransacoesNoStorage();

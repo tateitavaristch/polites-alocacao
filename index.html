@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Polites | Terminal Institucional de Alocação & Risco</title>
+  <title>POLITES-IA | Terminal Institucional de Alocação & Risco</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Chart.js -->
@@ -21,7 +21,7 @@
         <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-400 via-amber-600 to-yellow-700 flex items-center justify-center font-black text-black text-base shadow">
           A
         </div>
-        <h1 class="font-extrabold tracking-wider text-base text-white">Polites<span class="text-amber-400">-IA</span></h1>
+        <h1 class="font-extrabold tracking-wider text-base text-white">POLITES<span class="text-amber-400">-IA</span></h1>
         <span class="hidden sm:inline text-[10px] font-mono text-amber-300/90 bg-amber-500/10 border border-amber-500/30 px-2 py-0.5 rounded-full" id="header-regime-status">Bunker Macro</span>
       </div>
 
@@ -50,20 +50,20 @@
     </div>
   </section>
   <!-- MACRO STRIP (COMPACTO — 1 LINHA) -->
-  <section class="bg-[#090E1A] border-b border-gray-800/80 px-6 py-1.5 text-[11px] font-mono">
+  <section class="bg-[#0A0F1C] border-b border-gray-800/80 px-6 py-1.5 text-[11px] font-mono">
     <div class="max-w-[1440px] 2xl:max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2 text-gray-300">
       <div class="flex items-center space-x-3 overflow-x-auto">
-        <div>USD/BRL <strong id="ms-usdbrl" class="text-white">5,18</strong> <span id="ms-usdbrl-chg" class="text-emerald-400">(-0,8%)</span></div>
+        <div>USD/BRL <strong id="ms-usdbrl" class="text-white">5,18</strong> <span id="ms-usdbrl-chg" class="text-emerald-400">(-0,80%)</span></div>
         <span class="text-gray-700">|</span>
-        <div title="Apreciação do EUR favorece B3">EUR/USD <strong id="ms-eurusd" class="text-emerald-300">1,0845</strong></div>
+        <div title="Apreciação do EUR favorece B3">EUR/USD <strong id="ms-eurusd" class="text-emerald-300">1,08</strong></div>
         <span class="text-gray-700">|</span>
         <div>DXY <strong id="ms-dxy" class="text-white">101,4</strong></div>
         <span class="text-gray-700">|</span>
         <div>US 10Y <strong id="ms-us10y" class="text-crimson">5,26%</strong></div>
         <span class="text-gray-700">|</span>
-        <div>Ouro <strong id="ms-ouro" class="text-amber-300">$4.212</strong></div>
+        <div>Ouro <strong id="ms-ouro" class="text-amber-300">$4.212,00</strong></div>
         <span class="text-gray-700">|</span>
-        <div>WTI <strong id="ms-wti" class="text-white">$89,2</strong></div>
+        <div>WTI <strong id="ms-wti" class="text-white">$89,20</strong></div>
         <span class="text-gray-700">|</span>
         <div>Fluxo B3 (D+2) <strong id="ms-fluxob3" class="text-gray-400">sem dado</strong></div>
       </div>
@@ -79,7 +79,7 @@
   </section>
 
   <!-- NAVIGATION TABS -->
-  <nav class="bg-[#0D1424] border-b border-gray-800 px-6 sticky top-[57px] z-40 shadow-md">
+  <nav class="bg-[#0C1220] border-b border-gray-800 px-6 sticky top-[57px] z-40 shadow-md">
     <div class="max-w-[1440px] 2xl:max-w-[1600px] mx-auto flex space-x-1 overflow-x-auto text-xs font-medium">
       <button onclick="mudarAba('painel')" id="tab-btn-painel" class="tab-btn active px-3.5 py-3 text-white transition flex items-center space-x-1.5 whitespace-nowrap">
         <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z"></path></svg>
@@ -196,13 +196,16 @@
     </main>
 
   <script src="assets/sections/modal-boleta.js"></script>
+    <script src="assets/app-00-drivers.js"></script>
     <script src="assets/app-01.js"></script>
   <script src="assets/app-02.js"></script>
   <script src="assets/app-03.js"></script>
+  <script src="assets/app-08-cruzamento.js"></script>
   <script src="assets/app-04.js"></script>
   <script src="assets/app-05.js"></script>
   <script src="assets/app-06.js"></script>
   <script src="assets/app-07.js"></script>
   <script src="assets/sections/modais.js"></script>
+  <script src="assets/app-09-manual.js"></script>
 </body>
 </html>
